@@ -1,22 +1,48 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#f7f8f4" />
+<html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f7f8f4">
   <title>HallBite — Campus Mess, Made Easier</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="app-shell">
+  <section class="role-screen" id="roleScreen">
+    <div class="role-brand"><span class="brand-mark">H</span><span>hall<span class="brand-accent">bite</span></span></div>
+    <div class="role-content">
+      <div class="eyebrow"><span class="live-dot"></span> YOUR CAMPUS MESS, SIMPLIFIED</div>
+      <h1>Welcome to HallBite.</h1>
+      <p class="role-subtitle">First, tell us how you'll be using HallBite.</p>
+      <div class="role-cards">
+        <button class="role-card" id="studentChoice">
+          <span class="role-icon student-icon">🎓</span><span class="role-card-title">I'm a Student</span>
+          <span class="role-card-desc">Explore the daily menu, check mess updates and share feedback.</span>
+          <span class="role-card-action">Continue as student <b>→</b></span>
+        </button>
+        <button class="role-card" id="adminChoice">
+          <span class="role-icon admin-icon">🍽️</span><span class="role-card-title">I'm a Mess Admin</span>
+          <span class="role-card-desc">Manage your mess menu, publish notices and review feedback.</span>
+          <span class="role-card-action">Continue as admin <b>→</b></span>
+        </button>
+      </div>
+      <p class="role-note">You can switch roles later. Admin access will require verification in a future version.</p>
+    </div>
+    <div class="role-footer">HALLBITE <span>·</span> MADE FOR CAMPUS LIFE</div>
+  </section>
+
+  <div class="app-shell hidden" id="studentApp">
     <aside class="sidebar">
       <a class="brand" href="#"><span class="brand-mark">H</span><span>hall<span class="brand-accent">bite</span></span></a>
       <div class="side-label">CAMPUS</div>
       <button class="side-link active"><span class="side-icon">⌂</span> Overview</button>
       <button class="side-link" data-scroll="menu"><span class="side-icon">▤</span> Mess menu</button>
+      <button class="side-link" data-scroll="monthly"><span class="side-icon">▦</span> Monthly menu</button>
+      <button class="side-link" data-scroll="rateMeal"><span class="side-icon">★</span> Rate a meal</button>
+      <button class="side-link" data-scroll="complaints"><span class="side-icon">☷</span> Complaints</button>
+      <button class="side-link" data-scroll="poll"><span class="side-icon">◉</span> Food polls</button>
       <button class="side-link" data-scroll="feedback"><span class="side-icon">✎</span> Feedback</button>
       <button class="side-link" data-scroll="notices"><span class="side-icon">◷</span> Notices</button>
       <div class="sidebar-bottom">
@@ -61,6 +87,43 @@
         </div>
       </section>
 
+      <section class="section monthly-section" id="monthly">
+        <div class="section-heading"><div><div class="eyebrow">PLAN AHEAD</div><h2>Monthly menu</h2></div><span class="demo-tag">SAMPLE MENU</span></div>
+        <div class="monthly-card">
+          <div class="monthly-head"><div><strong id="monthTitle">December 2026</strong><small>Explore what's planned for the month</small></div><div class="month-controls"><button id="prevMonth" aria-label="Previous month">‹</button><button id="nextMonth" aria-label="Next month">›</button></div></div>
+          <div class="calendar-grid" id="monthlyCalendar"></div>
+          <div class="monthly-detail" id="monthlyDetail"><strong>Pick a date</strong><span>Select a day to preview its sample menu.</span></div>
+        </div>
+      </section>
+
+      <div class="feature-grid">
+        <section class="section feature-card" id="rateMeal">
+          <div class="eyebrow">TELL US HOW IT WENT</div><h2>Rate a recent meal</h2>
+          <p class="feature-copy">Choose the meal you had and leave a quick rating.</p>
+          <label class="field-label" for="ratedMeal">Meal</label><select id="ratedMeal"><option>Today's breakfast</option><option>Today's lunch</option><option>Yesterday's dinner</option><option>Yesterday's lunch</option></select>
+          <div class="rating-row meal-rating" aria-label="Rate recent meal"><button class="rating" data-meal-rating="1">★</button><button class="rating" data-meal-rating="2">★</button><button class="rating" data-meal-rating="3">★</button><button class="rating" data-meal-rating="4">★</button><button class="rating" data-meal-rating="5">★</button></div>
+          <textarea id="mealReview" placeholder="What did you think of this meal?"></textarea><button class="submit-button" id="submitMealRating">Send rating <span>→</span></button><p class="feedback-message" id="mealRatingMessage" aria-live="polite"></p>
+        </section>
+        <section class="section feature-card poll-card" id="poll">
+          <div class="eyebrow">YOUR PICK, YOUR PLATE</div><h2>Quick food poll</h2><p class="feature-copy">Help decide the next rice special!</p>
+          <div class="poll-question">What should be served this Friday?</div>
+          <label class="poll-option"><input type="radio" name="ricePoll" value="Jeera rice"><span>🍚 Jeera rice</span></label>
+          <label class="poll-option"><input type="radio" name="ricePoll" value="Lemon rice"><span>🍋 Lemon rice</span></label>
+          <button class="submit-button" id="votePoll">Cast my vote <span>→</span></button><div class="poll-results hidden" id="pollResults"></div><p class="feedback-message" id="pollMessage" aria-live="polite"></p>
+        </section>
+      </div>
+
+      <section class="section complaints-section" id="complaints">
+        <div class="section-heading"><div><div class="eyebrow">LET'S MAKE IT BETTER</div><h2>Community complaints</h2></div><span class="demo-tag">COMMUNITY BOARD</span></div>
+        <div class="complaints-layout">
+          <div class="complaint-list" id="complaintList"></div>
+          <div class="feature-card complaint-form"><h3>Raise a complaint</h3><p class="feature-copy">Already reported? Upvote it instead so the mess team can see what matters most.</p>
+            <label class="field-label" for="complaintCategory">Category</label><select id="complaintCategory"><option>Food quality</option><option>Hygiene</option><option>Meal timings</option><option>Water / facilities</option><option>Other</option></select>
+            <label class="field-label" for="complaintText">What's the issue?</label><textarea id="complaintText" placeholder="Describe the issue respectfully..."></textarea><button class="submit-button" id="submitComplaint">Post complaint <span>→</span></button><p class="feedback-message" id="complaintMessage" aria-live="polite"></p>
+          </div>
+        </div>
+      </section>
+
       <div class="lower-grid">
         <section class="section notice-section" id="notices">
           <div class="section-heading"><div><div class="eyebrow">FROM YOUR MESS</div><h2>Latest notices</h2></div><button class="text-button">View all <span>↗</span></button></div>
@@ -82,6 +145,21 @@
       <footer>Made for campus life <span>♥</span> <small>HALLBITE · A student-first mess companion</small></footer>
     </main>
   </div>
+
+  <section class="admin-screen hidden" id="adminApp">
+    <header class="admin-topbar"><a class="brand" href="#"><span class="brand-mark">H</span><span>hall<span class="brand-accent">bite</span></span></a><button class="switch-role" id="switchRoleAdmin">← Switch role</button></header>
+    <main class="admin-main">
+      <div class="eyebrow">MESS MANAGEMENT</div><h1>Admin workspace</h1>
+      <p class="admin-intro">Welcome! This is your starting point for managing a campus mess.</p>
+      <div class="admin-warning">⚠️ <span><strong>Demo mode:</strong> Admin access is not verified yet. Changes made here won't be published or saved.</span></div>
+      <div class="admin-cards">
+        <article class="admin-card"><span class="admin-card-icon">📝</span><h2>Manage today's menu</h2><p>Prepare breakfast, lunch and dinner menus for students.</p><span class="coming-soon">COMING NEXT</span></article>
+        <article class="admin-card"><span class="admin-card-icon">📢</span><h2>Post a notice</h2><p>Share important updates, timing changes and special menus.</p><span class="coming-soon">COMING NEXT</span></article>
+        <article class="admin-card"><span class="admin-card-icon">💬</span><h2>Student feedback</h2><p>Review meal ratings and suggestions from residents.</p><span class="coming-soon">COMING NEXT</span></article>
+      </div>
+      <button class="back-student" id="switchRoleAdminBottom">← Back to role selection</button>
+    </main>
+  </section>
   <script src="script.js"></script>
-</body>
-</html>
+
+</body></html>
