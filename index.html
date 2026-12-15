@@ -1,13 +1,14 @@
 <!DOCTYPE html>
-<html lang="en"><head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#f7f8f4">
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f7f8f4" />
   <title>HallBite — Campus Mess, Made Easier</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Manrope:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <section class="role-screen" id="roleScreen">
@@ -19,12 +20,12 @@
       <div class="role-cards">
         <button class="role-card" id="studentChoice">
           <span class="role-icon student-icon">🎓</span><span class="role-card-title">I'm a Student</span>
-          <span class="role-card-desc">Explore the daily menu, check mess updates and share feedback.</span>
+          <span class="role-card-desc">Explore the daily menu, track meals and raise issues.</span>
           <span class="role-card-action">Continue as student <b>→</b></span>
         </button>
         <button class="role-card" id="adminChoice">
           <span class="role-icon admin-icon">🍽️</span><span class="role-card-title">I'm a Mess Admin</span>
-          <span class="role-card-desc">Manage your mess menu, publish notices and review feedback.</span>
+          <span class="role-card-desc">Manage the mess menu and review student ratings and complaints.</span>
           <span class="role-card-action">Continue as admin <b>→</b></span>
         </button>
       </div>
@@ -43,10 +44,9 @@
       <button class="side-link" data-scroll="rateMeal"><span class="side-icon">★</span> Rate a meal</button>
       <button class="side-link" data-scroll="complaints"><span class="side-icon">☷</span> Complaints</button>
       <button class="side-link" data-scroll="poll"><span class="side-icon">◉</span> Food polls</button>
-      <button class="side-link" data-scroll="feedback"><span class="side-icon">✎</span> Feedback</button>
       <button class="side-link" data-scroll="notices"><span class="side-icon">◷</span> Notices</button>
       <div class="sidebar-bottom">
-        <div class="help-card"><div class="help-icon">✦</div><strong>Have a suggestion?</strong><p>Help make your mess experience better.</p><button data-scroll="feedback">Share feedback <span>↗</span></button></div>
+        <div class="help-card"><div class="help-icon">✦</div><strong>Have a suggestion?</strong><p>Rate meals or report an issue to help improve your mess.</p><button data-scroll="rateMeal">Rate a meal <span>↗</span></button></div>
         <div class="profile"><div class="avatar">U</div><div><strong>Campus resident</strong><small>Student account</small></div><span class="dots">•••</span></div>
       </div>
     </aside>
@@ -58,6 +58,8 @@
         <div class="top-actions"><span class="date-pill" id="todayDate"></span><button class="icon-button" aria-label="Notifications">♧<i></i></button></div>
       </header>
 
+      <div class="meal-alert" id="mealAlert" role="status" aria-live="polite"><span class="alert-icon">◷</span><span id="mealAlertText">Checking today's meal timings…</span></div>
+      <div class="meal-toast hidden" id="mealToast" role="status" aria-live="polite"></div>
       <section class="welcome">
         <div>
           <div class="eyebrow"><span class="live-dot"></span> YOUR MESS, AT A GLANCE</div>
@@ -68,7 +70,7 @@
       </section>
 
       <section class="stats-grid">
-        <article class="stat-card"><div class="stat-top"><span>Today's menu</span><span class="stat-icon peach">▤</span></div><strong>3 meals</strong><small>Breakfast · Lunch · Dinner</small></article>
+        <article class="stat-card"><div class="stat-top"><span>Today's menu</span><span class="stat-icon peach">▤</span></div><strong>4 meals</strong><small>Breakfast · Lunch · Snacks · Dinner</small></article>
         <article class="stat-card"><div class="stat-top"><span>Next meal</span><span class="stat-icon green">◷</span></div><strong id="nextMeal">Dinner</strong><small id="nextMealTime">Today · 7:30 PM</small></article>
         <article class="stat-card"><div class="stat-top"><span>Mess updates</span><span class="stat-icon yellow">✦</span></div><strong>2 notices</strong><small>Stay in the loop</small></article>
       </section>
@@ -76,13 +78,15 @@
       <section class="section" id="menu">
         <div class="section-heading"><div><div class="eyebrow">ON THE TABLE</div><h2>Today's menu</h2></div><span class="date-label" id="menuDate"></span></div>
         <div class="menu-tabs" role="tablist">
-          <button class="meal-tab active" data-meal="breakfast">☀ <span>Breakfast</span><small>7:30–9:00 AM</small></button>
-          <button class="meal-tab" data-meal="lunch">◉ <span>Lunch</span><small>12:30–2:00 PM</small></button>
-          <button class="meal-tab" data-meal="dinner">☾ <span>Dinner</span><small>7:30–9:00 PM</small></button>
+          <button class="meal-tab active" data-meal="breakfast">☀ <span>Breakfast</span><small>7:00–10:00 AM</small></button>
+          <button class="meal-tab" data-meal="lunch">◉ <span>Lunch</span><small>12:00–2:00 PM</small></button>
+          <button class="meal-tab" data-meal="snacks">◒ <span>Snacks</span><small>4:00–6:00 PM</small></button><button class="meal-tab" data-meal="dinner">☾ <span>Dinner</span><small>7:00–9:00 PM</small></button>
         </div>
         <div class="menu-card">
           <div class="menu-card-head"><div><span class="meal-kicker" id="mealKicker">START YOUR DAY RIGHT</span><h3 id="mealTitle">Breakfast</h3></div><span class="meal-time" id="mealTime">7:30 AM — 9:00 AM</span></div>
+          <div class="meal-photo-wrap"><img id="mealPhoto" class="meal-photo" src="https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=1200&q=80" alt="A meal served at the campus mess"><span id="mealPhotoCaption">A look at the meal</span></div>
           <div class="food-list" id="foodList"></div>
+          <div class="meal-tracker"><div><strong>Did you have this meal?</strong><small id="mealTrackerSummary">Track your mess attendance day by day.</small></div><div class="tracker-actions"><button type="button" id="hadMealBtn">✓ Had it</button><button type="button" id="skippedMealBtn">Skipped</button></div><p id="mealTrackerMessage" aria-live="polite"></p></div>
           <div class="menu-footer"><span>Menu may vary slightly by hall.</span><span class="menu-status"><i></i> Menu available</span></div>
         </div>
       </section>
@@ -119,7 +123,7 @@
           <div class="complaint-list" id="complaintList"></div>
           <div class="feature-card complaint-form"><h3>Raise a complaint</h3><p class="feature-copy">Already reported? Upvote it instead so the mess team can see what matters most.</p>
             <label class="field-label" for="complaintCategory">Category</label><select id="complaintCategory"><option>Food quality</option><option>Hygiene</option><option>Meal timings</option><option>Water / facilities</option><option>Other</option></select>
-            <label class="field-label" for="complaintText">What's the issue?</label><textarea id="complaintText" placeholder="Describe the issue respectfully..."></textarea><button class="submit-button" id="submitComplaint">Post complaint <span>→</span></button><p class="feedback-message" id="complaintMessage" aria-live="polite"></p>
+            <label class="field-label" for="complaintText">What's the issue?</label><textarea id="complaintText" placeholder="Describe the issue respectfully..."></textarea><label class="field-label" for="complaintImage">Add a picture (optional)</label><input class="image-input" type="file" id="complaintImage" accept="image/*"><div id="complaintImagePreview" class="image-preview hidden"></div><button class="submit-button" id="submitComplaint">Post complaint <span>→</span></button><p class="feedback-message" id="complaintMessage" aria-live="polite"></p>
           </div>
         </div>
       </section>
@@ -131,16 +135,7 @@
           <article class="notice-card"><div class="notice-symbol mint">◷</div><div><div class="notice-meta">REMINDER <span>·</span> YESTERDAY</div><h3>Mess timings reminder</h3><p>Please follow the regular meal timings to avoid inconvenience.</p></div></article>
         </section>
 
-        <section class="section feedback-section" id="feedback">
-          <div class="section-heading"><div><div class="eyebrow">YOUR VOICE MATTERS</div><h2>Quick feedback</h2></div><span class="feedback-emoji">💬</span></div>
-          <p class="feedback-copy">How was your last meal? Your feedback helps improve the mess for everyone.</p>
-          <div class="rating-row" aria-label="Rate your meal">
-            <button class="rating" data-rating="1" aria-label="1 star">★</button><button class="rating" data-rating="2" aria-label="2 stars">★</button><button class="rating" data-rating="3" aria-label="3 stars">★</button><button class="rating" data-rating="4" aria-label="4 stars">★</button><button class="rating" data-rating="5" aria-label="5 stars">★</button>
-          </div>
-          <textarea id="feedbackText" placeholder="Tell us what you liked or what could be better..."></textarea>
-          <button class="submit-button" id="submitFeedback">Submit feedback <span>→</span></button>
-          <p class="feedback-message" id="feedbackMessage" aria-live="polite"></p>
-        </section>
+
       </div>
       <footer>Made for campus life <span>♥</span> <small>HALLBITE · A student-first mess companion</small></footer>
     </main>
@@ -151,15 +146,17 @@
     <main class="admin-main">
       <div class="eyebrow">MESS MANAGEMENT</div><h1>Admin workspace</h1>
       <p class="admin-intro">Welcome! This is your starting point for managing a campus mess.</p>
-      <div class="admin-warning">⚠️ <span><strong>Demo mode:</strong> Admin access is not verified yet. Changes made here won't be published or saved.</span></div>
-      <div class="admin-cards">
-        <article class="admin-card"><span class="admin-card-icon">📝</span><h2>Manage today's menu</h2><p>Prepare breakfast, lunch and dinner menus for students.</p><span class="coming-soon">COMING NEXT</span></article>
-        <article class="admin-card"><span class="admin-card-icon">📢</span><h2>Post a notice</h2><p>Share important updates, timing changes and special menus.</p><span class="coming-soon">COMING NEXT</span></article>
-        <article class="admin-card"><span class="admin-card-icon">💬</span><h2>Student feedback</h2><p>Review meal ratings and suggestions from residents.</p><span class="coming-soon">COMING NEXT</span></article>
-      </div>
+      <div class="admin-warning">⚠️ <span><strong>Demo mode:</strong> Changes are saved only in this browser. A backend is needed to share updates, ratings and complaints across student devices.</span></div>
+      <div class="admin-manager" id="adminManager">
+<section class="admin-panel"><span class="eyebrow">MENU CONTROL</span><h2>Manage weekly & monthly menu</h2><p>Choose a weekday and meal, then add or remove dishes.</p>
+<div class="admin-form-grid"><label>Day<select id="adminDay"></select></label><label>Meal<select id="adminMeal"><option value="breakfast">Breakfast</option><option value="lunch">Lunch</option><option value="snacks">Snacks</option><option value="dinner">Dinner</option></select></label></div>
+<div id="adminDishList"></div><div class="admin-add-row"><input id="newDish" placeholder="Enter a dish"><button class="submit-button" id="addDish">+ Add</button></div><button class="submit-button" id="saveMenu">Publish menu updates →</button><p id="adminMenuMessage" class="feedback-message"></p></section>
+<section class="admin-panel"><span class="eyebrow">STUDENT VOICE</span><h2>Complaints</h2><div id="adminComplaints"></div></section>
+<section class="admin-panel"><span class="eyebrow">MEAL REVIEWS</span><h2>Student meal ratings</h2><div id="adminFeedback"></div></section>
+<section class="admin-panel"><span class="eyebrow">CAMPUS POLL</span><h2>Poll results</h2><div id="adminPollResults"></div></section></div>
       <button class="back-student" id="switchRoleAdminBottom">← Back to role selection</button>
     </main>
   </section>
   <script src="script.js"></script>
-
-</body></html>
+</body>
+</html>
