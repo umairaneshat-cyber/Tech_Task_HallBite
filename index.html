@@ -92,11 +92,12 @@
       </section>
 
       <section class="section monthly-section" id="monthly">
-        <div class="section-heading"><div><div class="eyebrow">PLAN AHEAD</div><h2>Monthly menu</h2></div><span class="demo-tag">SAMPLE MENU</span></div>
+        <div class="section-heading"><div><div class="eyebrow">PLAN AHEAD</div><h2>Explore mess menu</h2></div><span class="demo-tag">WEEKLY SCHEDULE</span></div>
         <div class="monthly-card">
-          <div class="monthly-head"><div><strong id="monthTitle">December 2026</strong><small>Explore what's planned for the month</small></div><div class="month-controls"><button id="prevMonth" aria-label="Previous month">‹</button><button id="nextMonth" aria-label="Next month">›</button></div></div>
-          <div class="calendar-grid" id="monthlyCalendar"></div>
-          <div class="monthly-detail" id="monthlyDetail"><strong>Pick a date</strong><span>Select a day to preview its sample menu.</span></div>
+          <div class="menu-explore-controls"><label>Check menu by date <input type="date" id="menuDatePicker"></label><button type="button" id="showWeeklyMenu" class="text-button">View weekly menu</button></div>
+          <div class="monthly-head"><div><strong id="monthTitle">Current weekly menu</strong><small>Same Monday–Sunday schedule repeats throughout the month</small></div></div>
+          <div class="weekly-menu-grid" id="weeklyMenuGrid"></div>
+          <div class="monthly-detail" id="monthlyDetail"><strong>Select a date</strong><span>Choose a date to see its expected menu.</span></div>
         </div>
       </section>
 
@@ -147,13 +148,23 @@
       <div class="eyebrow">MESS MANAGEMENT</div><h1>Admin workspace</h1>
       <p class="admin-intro">Welcome! This is your starting point for managing a campus mess.</p>
       <div class="admin-warning">⚠️ <span><strong>Demo mode:</strong> Changes are saved only in this browser. A backend is needed to share updates, ratings and complaints across student devices.</span></div>
-      <div class="admin-manager" id="adminManager">
+      <section class="admin-panel admin-login" id="adminLogin">
+          <span class="eyebrow">DEMO VERIFICATION</span><h2>Mess admin sign-in</h2><p>Enter your name and any numeric demo ID to continue.</p>
+          <label class="field-label" for="adminName">Your name</label><input id="adminName" class="admin-input" placeholder="Enter your name">
+          <label class="field-label" for="adminId">Verification ID</label><input id="adminId" class="admin-input" inputmode="numeric" placeholder="Any number for demo">
+          <button class="submit-button" id="adminLoginBtn">Enter admin board →</button><p id="adminLoginMessage" class="feedback-message"></p>
+        </section>
+        <div id="adminBoard" class="hidden">
+        <div class="admin-welcome" id="adminWelcome"></div>
+        <section class="admin-panel"><span class="eyebrow">OVERVIEW</span><h2>Mess at a glance</h2><div id="adminOverview" class="admin-overview"></div></section>
+        <div class="admin-manager">
 <section class="admin-panel"><span class="eyebrow">MENU CONTROL</span><h2>Manage weekly & monthly menu</h2><p>Choose a weekday and meal, then add or remove dishes.</p>
 <div class="admin-form-grid"><label>Day<select id="adminDay"></select></label><label>Meal<select id="adminMeal"><option value="breakfast">Breakfast</option><option value="lunch">Lunch</option><option value="snacks">Snacks</option><option value="dinner">Dinner</option></select></label></div>
 <div id="adminDishList"></div><div class="admin-add-row"><input id="newDish" placeholder="Enter a dish"><button class="submit-button" id="addDish">+ Add</button></div><button class="submit-button" id="saveMenu">Publish menu updates →</button><p id="adminMenuMessage" class="feedback-message"></p></section>
 <section class="admin-panel"><span class="eyebrow">STUDENT VOICE</span><h2>Complaints</h2><div id="adminComplaints"></div></section>
 <section class="admin-panel"><span class="eyebrow">MEAL REVIEWS</span><h2>Student meal ratings</h2><div id="adminFeedback"></div></section>
-<section class="admin-panel"><span class="eyebrow">CAMPUS POLL</span><h2>Poll results</h2><div id="adminPollResults"></div></section></div>
+<section class="admin-panel"><span class="eyebrow">CAMPUS POLL & FOOD INSIGHTS</span><h2>Poll results and dish ratings</h2><div id="adminPollResults"></div><div id="dishInsights"></div></section>
+        <section class="admin-panel"><span class="eyebrow">ANNOUNCEMENTS</span><h2>Publish a notice</h2><input id="noticeTitle" class="admin-input" placeholder="Notice title"><textarea id="noticeBody" placeholder="Write an update for students"></textarea><button class="submit-button" id="publishNotice">Publish notice →</button><div id="adminNotices"></div></section></div></div>
       <button class="back-student" id="switchRoleAdminBottom">← Back to role selection</button>
     </main>
   </section>
