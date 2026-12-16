@@ -27,3 +27,24 @@
 .complaint-attachment{display:block;max-width:180px;max-height:125px;object-fit:cover;border-radius:8px;margin-top:8px;border:1px solid var(--line)}
 .admin-complaint-photo{display:block;width:72px;height:52px;object-fit:cover;border-radius:6px;margin-top:6px}
 @media(max-width:700px){.menu-tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.meal-tab{min-height:58px}.meal-photo-wrap{height:150px}.meal-tracker{align-items:flex-start;flex-direction:column}.tracker-actions{width:100%}.tracker-actions button{flex:1}.meal-alert{font-size:10px;padding:10px 12px}}
+
+/* HallBite menu explorer and admin dashboard additions */
+.menu-explore-controls{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:12px 0 16px}
+.menu-explore-controls label{font-size:11px;font-weight:700;color:#68746a}
+.menu-explore-controls input,.admin-input{display:block;margin-top:6px;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff;font:12px "DM Sans";color:var(--ink)}
+.weekly-menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.weekday-menu{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px}
+.weekday-menu h3{font:800 14px Manrope;margin:0 0 10px}
+.weekday-menu div{border-top:1px solid var(--line);padding:8px 0}
+.weekday-menu b{font-size:10px;color:var(--green)}
+.weekday-menu p{font-size:10px;line-height:1.5;color:var(--muted);margin:4px 0 0}
+.admin-input{width:100%;margin:7px 0 12px}
+.admin-overview{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.overview-tile{background:#f7f8f4;border-radius:9px;padding:14px}
+.overview-tile b,.overview-tile span{display:block}
+.overview-tile b{font:800 20px Manrope;color:var(--green)}
+.overview-tile span{font-size:10px;color:var(--muted);margin-top:4px}
+.admin-welcome{font:800 18px Manrope;margin:20px 0}
+.admin-panel textarea{width:100%;min-height:70px;border:1px solid var(--line);border-radius:8px;padding:10px;font:12px "DM Sans"}
+.meal-photo.hidden{display:none}
+@media(max-width:700px){.weekly-menu-grid{grid-template-columns:1fr}.admin-overview{grid-template-columns:repeat(2,1fr)}.menu-explore-controls{align-items:flex-start;flex-direction:column}}
