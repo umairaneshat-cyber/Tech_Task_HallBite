@@ -1,4 +1,3 @@
-
 (() => {
   'use strict';
   const $ = (id) => document.getElementById(id);
@@ -187,9 +186,11 @@
     $('mealTitle').textContent = mealNames[meal];
     $('mealTime').textContent = mealTimes[meal];
     $('foodList').innerHTML = items.map(item => `<div class="food-item"><span class="food-emoji">🍽️</span><div><strong>${safe(item)}</strong><small>From the weekly mess schedule</small></div></div>`).join('');
-    $('mealPhoto').src = mealPhotoUrls[meal];
-    $('mealPhoto').alt = `Illustrative photo for ${mealNames[meal].toLowerCase()}`;
-    $('mealPhotoCaption').textContent = `Illustrative ${mealNames[meal].toLowerCase()} food photo · actual dishes are listed below`;
+    const photo = mealPhotoUrls[meal];
+    $('mealPhoto').classList.toggle('hidden', !photo);
+    if (photo) $('mealPhoto').src = photo;
+    $('mealPhoto').alt = photo ? `Photo of ${items.join(', ')}` : '';
+    $('mealPhotoCaption').textContent = photo ? `Menu photo: ${items.join(', ')}` : `Dish photos not yet provided · showing the exact scheduled dishes below`;
     document.querySelectorAll('.meal-tab').forEach(button => button.classList.toggle('active', button.dataset.meal === meal));
     renderAttendance();
   }
@@ -204,32 +205,24 @@
     button.classList.add('active');
   }));
 
-  // Monthly calendar uses the weekly schedule for each matching weekday.
-  let monthCursor = new Date(now.getFullYear(), now.getMonth(), 1);
-  function renderCalendar() {
-    const year = monthCursor.getFullYear(), month = monthCursor.getMonth();
-    $('monthTitle').textContent = monthCursor.toLocaleDateString('en-IN', {month:'long', year:'numeric'});
-    const firstDay = new Date(year, month, 1).getDay();
-    const count = new Date(year, month + 1, 0).getDate();
-    const headings = ['Su','Mo','Tu','We','Th','Fr','Sa'];
-    $('monthlyCalendar').innerHTML = headings.map(day => `<div class="calendar-day">${day}</div>`).join('');
-    for (let i = 0; i < firstDay; i++) $('monthlyCalendar').insertAdjacentHTML('beforeend', '<div class="calendar-date empty"></div>');
-    for (let date = 1; date <= count; date++) {
-      const button = document.createElement('button');
-      button.className = 'calendar-date'; button.textContent = date;
-      button.addEventListener('click', () => {
-        $('monthlyCalendar').querySelectorAll('.calendar-date').forEach(item => item.classList.remove('selected'));
-        button.classList.add('selected');
-        const selectedDate = new Date(year, month, date);
-        const weekday = selectedDate.toLocaleDateString('en-US', {weekday:'long'});
-        $('monthlyDetail').innerHTML = `<strong>${date} ${selectedDate.toLocaleDateString('en-IN',{month:'long'})} · ${weekday}</strong>` + meals.map(meal => `<span><b>${mealNames[meal]}:</b> ${dishesFor(weekday, meal).map(safe).join('; ')}</span>`).join('');
-      });
-      $('monthlyCalendar').appendChild(button);
-    }
+  // Weekly menu repeats by weekday; date picker resolves selected date to its weekday.
+  const weekdayOrder = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  function showDateMenu(dateValue) {
+    if (!dateValue) return;
+    const selectedDate = new Date(`${dateValue}T12:00:00`);
+    const weekday = selectedDate.toLocaleDateString('en-US', {weekday:'long'});
+    $('monthlyDetail').innerHTML = `<strong>${selectedDate.toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'})} · ${weekday}</strong>` +
+      meals.map(meal => `<span><b>${mealNames[meal]}:</b> ${dishesFor(weekday, meal).map(safe).join('; ')}</span>`).join('');
   }
-  $('prevMonth').addEventListener('click', () => { monthCursor.setMonth(monthCursor.getMonth() - 1); renderCalendar(); });
-  $('nextMonth').addEventListener('click', () => { monthCursor.setMonth(monthCursor.getMonth() + 1); renderCalendar(); });
-  renderCalendar();
+  function renderWeeklyMenu() {
+    $('monthTitle').textContent = 'Current weekly menu';
+    $('weeklyMenuGrid').innerHTML = days.map(day => `<article class="weekday-menu"><h3>${day}</h3>${meals.map(meal => `<div><b>${mealNames[meal]}</b><p>${dishesFor(day,meal).map(safe).join('; ')}</p></div>`).join('')}</article>`).join('');
+  }
+  const picker = $('menuDatePicker');
+  picker.value = new Date().toLocaleDateString('en-CA');
+  picker.addEventListener('change', () => showDateMenu(picker.value));
+  $('showWeeklyMenu').addEventListener('click', renderWeeklyMenu);
+  renderWeeklyMenu(); showDateMenu(picker.value);
 
   // Student meal rating.
   document.querySelectorAll('[data-meal-rating]').forEach(button => button.addEventListener('click', () => {
@@ -324,6 +317,16 @@
   });
   renderComplaints();
 
+  // Demo-only admin gate: accepts any numeric ID; not secure authentication.
+  $('adminLoginBtn').addEventListener('click', () => {
+    const name = $('adminName').value.trim(), id = $('adminId').value.trim();
+    if (!name || !/^\\d+$/.test(id)) { $('adminLoginMessage').textContent = 'Enter your name and a numeric ID.'; return; }
+    $('adminWelcome').textContent = `Welcome, ${name} · Mess Admin`;
+    $('adminLogin').classList.add('hidden');
+    $('adminBoard').classList.remove('hidden');
+    renderAdmin();
+  });
+
   // Admin menu editor.
   days.forEach(day => $('adminDay').add(new Option(day, day)));
   function renderDishEditor() {
@@ -363,6 +366,26 @@
     const votes = read(POLL_KEY, {'Jeera rice':0, 'Lemon rice':0});
     const total = votes['Jeera rice'] + votes['Lemon rice'];
     $('adminPollResults').innerHTML = ['Jeera rice','Lemon rice'].map(option => `<div class="admin-poll-line"><span>${option}</span><b>${votes[option]} votes · ${total ? Math.round(votes[option]/total*100) : 0}%</b></div><div class="admin-poll-bar"><span style="width:${total ? votes[option]/total*100 : 0}%"></span></div>`).join('') + `<p>${total} total votes on this device</p>`;
+    const today = new Date().toLocaleDateString('en-IN');
+    const todayRatings = feedback.filter(x => x.date && x.date.includes(today));
+    const pending = complaints.filter(x => x.status !== 'Resolved').length;
+    $('adminOverview').innerHTML = `<div class="overview-tile"><b>${complaints.length}</b><span>Total complaints</span></div><div class="overview-tile"><b>${pending}</b><span>Pending complaints</span></div><div class="overview-tile"><b>${todayRatings.length}</b><span>Today's ratings</span></div><div class="overview-tile"><b>${feedback.length ? (feedback.reduce((n,x)=>n+Number(x.rating||0),0)/feedback.length).toFixed(1) : '—'}</b><span>Average rating / 5</span></div>`;
+    const rated = feedback.filter(x => x.rating);
+    const dishGroups = {};
+    rated.forEach(x => { const dish = (x.meal || 'Unspecified meal').replace(/^Today's |^Yesterday's /,''); (dishGroups[dish] ||= []).push(Number(x.rating)); });
+    const ranked = Object.entries(dishGroups).map(([dish,arr])=>({dish,avg:arr.reduce((a,b)=>a+b,0)/arr.length,count:arr.length})).sort((a,b)=>b.avg-a.avg);
+    $('dishInsights').innerHTML = `<h3>Dish ratings</h3><p>Ratings are based on student submissions stored in this browser.</p>${ranked.length ? `<p><b>Highest:</b> ${safe(ranked[0].dish)} (${ranked[0].avg.toFixed(1)}/5)</p><p><b>Lowest:</b> ${safe(ranked[ranked.length-1].dish)} (${ranked[ranked.length-1].avg.toFixed(1)}/5)</p>` : '<p class="admin-empty">No dish ratings yet. Dish-level history will appear as students submit ratings.</p>'}<p><b>Today's ratings:</b> ${todayRatings.length}</p>`;
+    const notices = read('hallbite-notices-v1', []);
+    $('adminNotices').innerHTML = notices.map(n=>`<div class="admin-review-row"><b>${safe(n.title)}</b><p>${safe(n.body)}</p></div>`).join('');
+
   }
+  $('publishNotice').addEventListener('click', () => {
+    const title = $('noticeTitle').value.trim(), body = $('noticeBody').value.trim();
+    if (!title || !body) return;
+    const notices = read('hallbite-notices-v1', []);
+    notices.unshift({title,body,date:new Date().toISOString()});
+    write('hallbite-notices-v1', notices);
+    $('noticeTitle').value=''; $('noticeBody').value=''; renderAdmin();
+  });
   renderAdmin();
 })();
