@@ -1,28 +1,10 @@
 (() => {
   'use strict';
-
   const $ = id => document.getElementById(id);
-
-  const read = (key, fallback) => {
-    try {
-      const v = localStorage.getItem(key);
-      return v === null ? fallback : JSON.parse(v);
-    } catch {
-      return fallback;
-    }
-  };
-
-  const write = (key, value) =>
-    localStorage.setItem(key, JSON.stringify(value));
-
-  const safe = value => String(value).replace(/[&<>"']/g, ch => ({
-    '&': '&amp;',
-    '<': '&lt;',
-    '>': '&gt;',
-    '"': '&quot;',
-    "'": '&#39;'
-  }[ch]));
-
+  const read = (key, fallback) => { try { const v = localStorage.getItem(key); return v === null ? fallback : JSON.parse(v); } catch { return fallback; } };
+  const write = (key, value) => localStorage.setItem(key, JSON.stringify(value));
+  const safe = value => String(value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  const clone = o => JSON.parse(JSON.stringify(o));
   const originalWeek = {
     Monday: {
       breakfast: ['Idli (2) + Vada (2) + Sambhar + White chutney'],
@@ -67,1084 +49,164 @@
       dinner: ['Dal tadka + jalebi (2)']
     }
   };
-
   const common = {
-    breakfast: ['Banana (2) / boiled egg (1) + banana (1), tea, bread, butter, jam'],
-    lunch: ['Rice, dal, sambhar, roti, salad, onion, green chilli'],
-    snacks: ['Tea (Monday–Friday) / coffee (Saturday–Sunday)'],
-    dinner: ['Rice, dal, sambhar, roti, onion, green chilli']
+    breakfast:['Banana (2) / boiled egg (1) + banana (1), tea, bread, butter, jam'],
+    lunch:['Rice, dal, sambhar, roti, salad, onion, green chilli'],
+    snacks:['Tea (Monday–Friday) / coffee (Saturday–Sunday)'],
+    dinner:['Rice, dal, sambhar, roti, onion, green chilli']
   };
+  const days = Object.keys(originalWeek), meals = ['breakfast','lunch','snacks','dinner'];
+  const mealNames = {breakfast:'Breakfast',lunch:'Lunch',snacks:'Snacks',dinner:'Dinner'};
+  const MENU_KEY='hallbite-menu-v2', COMPLAINT_KEY='hallbite-complaints-v2', FEEDBACK_KEY='hallbite-feedback-v2', ATTENDANCE_KEY='hallbite-attendance-v1', POLL_KEY='hallbite-poll-v2', VOTED_KEY='hallbite-poll-voted-v2';
+  const TIMING_KEY='hallbite-meal-timings-v1', NOTICE_KEY='hallbite-notices-v1', VOTE_KEY='hallbite-complaint-votes-v1', COMMON_KEY='hallbite-common-menu-v1';
+  let weeklyMenu=read(MENU_KEY,clone(originalWeek)), commonMenu=read(COMMON_KEY,clone(common)), currentMeal='breakfast', mealStars=0, selectedComplaintImage='';
+  const defaultTimings={breakfast:{start:'07:00',end:'10:00'},lunch:{start:'12:00',end:'14:00'},snacks:{start:'16:00',end:'18:00'},dinner:{start:'19:00',end:'21:00'}};
+  let timings=read(TIMING_KEY,defaultTimings);
+  const timeMinutes=t=>{const [h,m]=t.split(':').map(Number);return h*60+m;};
+  const displayTime=t=>{const [h,m]=t.split(':').map(Number);return new Date(2000,0,1,h,m).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});};
+  const formatRange=key=>`${displayTime(timings[key].start)} — ${displayTime(timings[key].end)}`;
+  const now=new Date();
+  $('todayDate').textContent=now.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+  $('menuDate').textContent=now.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'short',year:'numeric'});
+  (()=>{const h=now.getHours();$('greeting').textContent=h<12?'Good morning':h<17?'Good afternoon':'Good evening';})();
 
-  const days = Object.keys(originalWeek);
-  const meals = ['breakfast', 'lunch', 'snacks', 'dinner'];
+  function chooseRole(role){$('roleScreen').classList.add('hidden');$('studentApp').classList.toggle('hidden',role!=='student');$('adminApp').classList.toggle('hidden',role!=='admin');window.scrollTo(0,0);if(role==='admin')renderAdmin();}
+  function backToRoles(){resetAdminLogin();$('studentApp').classList.add('hidden');$('adminApp').classList.add('hidden');$('roleScreen').classList.remove('hidden');window.scrollTo(0,0);}
+  function resetAdminLogin(){$('adminBoard').classList.add('hidden');$('adminLogin').classList.remove('hidden');$('adminName').value='';$('adminId').value='';$('adminLoginMessage').textContent='';$('adminWelcome').textContent='';}
+  $('studentChoice').addEventListener('click',()=>chooseRole('student'));$('adminChoice').addEventListener('click',()=>chooseRole('admin'));$('switchRoleAdmin').addEventListener('click',backToRoles);$('switchRoleAdminBottom').addEventListener('click',backToRoles);
 
-  const mealNames = {
-    breakfast: 'Breakfast',
-    lunch: 'Lunch',
-    snacks: 'Snacks',
-    dinner: 'Dinner'
-  };
+  
+  function enterAdmin(){const name=$('adminName').value.trim(),id=$('adminId').value.trim(),msg=$('adminLoginMessage');
+    if(!name){msg.textContent='Please enter your name.';return;}
+    if(!/^\d+$/.test(id)){msg.textContent='Verification ID must be numbers only (any number works in this demo).';return;}
+    msg.textContent='';$('adminLogin').classList.add('hidden');$('adminBoard').classList.remove('hidden');$('adminWelcome').textContent=`Welcome, ${name} · Demo ID ${id}`;renderAdmin();window.scrollTo(0,0);}
+  $('adminLoginBtn').addEventListener('click',enterAdmin);[$('adminName'),$('adminId')].forEach(el=>el.addEventListener('keydown',e=>{if(e.key==='Enter')enterAdmin();}));
 
-  const MENU_KEY = 'hallbite-menu-v2';
-  const COMPLAINT_KEY = 'hallbite-complaints-v2';
-  const FEEDBACK_KEY = 'hallbite-feedback-v2';
-  const ATTENDANCE_KEY = 'hallbite-attendance-v1';
-  const POLL_KEY = 'hallbite-poll-v2';
-  const VOTED_KEY = 'hallbite-poll-voted-v2';
-  const TIMING_KEY = 'hallbite-meal-timings-v1';
-  const NOTICE_KEY = 'hallbite-notices-v1';
-  const VOTE_KEY = 'hallbite-complaint-votes-v1';
+  let slide=0,autoTimer=null;const hero=$('heroCarousel'),slides=[...document.querySelectorAll('.carousel-slide')],dots=[...document.querySelectorAll('[data-go-slide]')];
+  function showSlide(n){slide=(n+slides.length)%slides.length;slides.forEach((s,i)=>{s.classList.toggle('active',i===slide);s.setAttribute('aria-hidden',i===slide?'false':'true');});dots.forEach((d,i)=>d.classList.toggle('active',i===slide));}
+  function stopAuto(){clearInterval(autoTimer);autoTimer=null;}
+  function startAuto(){stopAuto();if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;autoTimer=setInterval(()=>showSlide(slide+1),6000);}
+  const goSlide=n=>{showSlide(n);startAuto();};
+  $('carouselPrev').addEventListener('click',()=>goSlide(slide-1));$('carouselNext').addEventListener('click',()=>goSlide(slide+1));dots.forEach(d=>d.addEventListener('click',()=>goSlide(Number(d.dataset.goSlide))));
+  hero.addEventListener('mouseenter',stopAuto);hero.addEventListener('mouseleave',startAuto);
+  let touchX=null;hero.addEventListener('touchstart',e=>{touchX=e.touches[0].clientX;},{passive:true});hero.addEventListener('touchend',e=>{if(touchX===null)return;const dx=e.changedTouches[0].clientX-touchX;touchX=null;if(Math.abs(dx)>40)goSlide(slide+(dx<0?1:-1));});
+  showSlide(0);startAuto();
 
-  let weeklyMenu = read(
-    MENU_KEY,
-    JSON.parse(JSON.stringify(originalWeek))
-  );
-
-  let currentMeal = 'breakfast';
-  let mealStars = 0;
-  let selectedComplaintImage = '';
-
-  const defaultTimings = {
-    breakfast: { start: '07:00', end: '10:00' },
-    lunch: { start: '12:00', end: '14:00' },
-    snacks: { start: '16:00', end: '18:00' },
-    dinner: { start: '19:00', end: '21:00' }
-  };
-
-  let timings = read(TIMING_KEY, defaultTimings);
-
-  const timeMinutes = t => {
-    const [h, m] = t.split(':').map(Number);
-    return h * 60 + m;
-  };
-
-  const displayTime = t => {
-    const [h, m] = t.split(':').map(Number);
-    return new Date(2000, 0, 1, h, m)
-      .toLocaleTimeString('en-IN', {
-        hour: 'numeric',
-        minute: '2-digit'
-      });
-  };
-
-  const formatRange = key =>
-    `${displayTime(timings[key].start)} — ${displayTime(timings[key].end)}`;
-
-  const now = new Date();
-
-  $('todayDate').textContent = now.toLocaleDateString('en-IN', {
-    day: 'numeric',
-    month: 'short'
-  });
-
-  $('menuDate').textContent = now.toLocaleDateString('en-IN', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric'
-  });
-
-  // ROLE SELECTION
-
-  function chooseRole(role) {
-    $('roleScreen').classList.add('hidden');
-    $('studentApp').classList.toggle('hidden', role !== 'student');
-    $('adminApp').classList.toggle('hidden', role !== 'admin');
-
-    window.scrollTo(0, 0);
-
-    if (role === 'admin') renderAdmin();
-  }
-
-  function backToRoles() {
-    $('studentApp').classList.add('hidden');
-    $('adminApp').classList.add('hidden');
-    $('roleScreen').classList.remove('hidden');
-    window.scrollTo(0, 0);
-  }
-
-  $('studentChoice').addEventListener('click', () => chooseRole('student'));
-  $('adminChoice').addEventListener('click', () => chooseRole('admin'));
-  $('switchRoleAdmin').addEventListener('click', backToRoles);
-  $('switchRoleAdminBottom').addEventListener('click', backToRoles);
-
-  // ADMIN DEMO LOGIN
-
-  $('adminLoginBtn').addEventListener('click', () => {
-    const name = $('adminName').value.trim();
-    const id = $('adminId').value.trim();
-
-    if (!name || !/^\d+$/.test(id)) {
-      $('adminLoginMessage').textContent =
-        'Enter a name and numeric demo ID.';
-      return;
-    }
-
-    $('adminLogin').classList.add('hidden');
-    $('adminBoard').classList.remove('hidden');
-    $('adminWelcome').textContent = `Welcome, ${name}`;
-
-    renderAdmin();
-  });
-
-  // HERO CAROUSEL
-
-  let slide = 0;
-
-  const slides = [...document.querySelectorAll('.carousel-slide')];
-  const dots = [...document.querySelectorAll('[data-go-slide]')];
-
-  function showSlide(n) {
-    slide = (n + slides.length) % slides.length;
-
-    slides.forEach((s, i) =>
-      s.classList.toggle('active', i === slide)
-    );
-
-    dots.forEach((d, i) =>
-      d.classList.toggle('active', i === slide)
-    );
-  }
-
-  $('carouselPrev').addEventListener('click', () => showSlide(slide - 1));
-  $('carouselNext').addEventListener('click', () => showSlide(slide + 1));
-
-  dots.forEach(d =>
-    d.addEventListener('click', () => showSlide(Number(d.dataset.goSlide)))
-  );
-
-  window.setInterval(() => showSlide(slide + 1), 6000);
-
-  // MENU AND FOOD IMAGES
-
-  function dishesFor(day, meal) {
-    return [
-      ...(weeklyMenu[day]?.[meal] || []),
-      ...(common[meal] || [])
-    ];
-  }
-
-  const dishImages = [
-    [/idli|vada|sambhar|uttap|dosa/i,
-      'https://images.unsplash.com/photo-1589301760014-d929f3979dbc?auto=format&fit=crop&w=1200&q=85',
-      'South Indian breakfast'],
-
-    [/chilla|pancake|paratha|kachori/i,
-      'https://images.unsplash.com/photo-1565557623262-b51c2513a641?auto=format&fit=crop&w=1200&q=85',
-      'Indian breakfast plate'],
-
-    [/fish curry|egg curry|rajma|kadi|chhole|chana|dal|sukto/i,
-      'https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=1200&q=85',
-      'Indian curry and rice'],
-
-    [/biryani|pulao/i,
-      'https://images.unsplash.com/photo-1563379091339-03246963d51a?auto=format&fit=crop&w=1200&q=85',
-      'Biryani'],
-
-    [/momo/i,
-      'https://images.unsplash.com/photo-1625220194771-7ebdea0b70b9?auto=format&fit=crop&w=1200&q=85',
-      'Momos'],
-
-    [/samosa|patties|pasta|sweetcorn|vermicelli/i,
-      'https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=1200&q=85',
-      'Mess snack'],
-
-    [/puri|aloo dum|chicken kosa|palak paneer|avial|khichdi|gobi/i,
-      'https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?auto=format&fit=crop&w=1200&q=85',
-      'Indian dinner']
+  function dishesFor(day,meal){return [...(weeklyMenu[day]?.[meal]||[]),...(commonMenu[meal]||[])];}
+  // Dish photos
+  const dishImages=[
+    [/idli|vada|sambhar|uttap|dosa/i,'https://i.pinimg.com/736x/6f/bc/e3/6fbce39972f068532eed86887530df6d.jpg','South Indian breakfast'],
+    [/chilla|pancake|paratha|kachori/i,'https://organicmandya.com/cdn/shop/files/recipe-besan-chilla-v1.jpg?v=1794238138&width=1600','Indian breakfast plate'],
+    [/fish curry|egg curry|rajma|kadi|chhole|chana|dal|sukto/i,'https://images.unsplash.com/photo-1585937421612-70a008356fbe?auto=format&fit=crop&w=1200&q=80','Indian curry and rice'],
+    [/biryani|pulao/i,'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=1200&q=80','Biryani'],
+    [/momo/i,'https://images.unsplash.com/photo-1625220194771-7ebdea0b70b9?auto=format&fit=crop&w=1200&q=85','Momos'],
+    [/samosa|patties|pasta|sweetcorn|vermicelli/i,'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQITlfErmxgWLtv0wvdqG3IQnwPR6-x2RLJyd6-Y1EC1fIHr1-gk8UcRBGl&s=10','Mess snack'],
+    [/puri|aloo dum|chicken kosa|palak paneer|avial|khichdi|gobi/i,'https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?auto=format&fit=crop&w=1200&q=80','Indian dinner']
   ];
+  function getDishImage(day,meal){const first=(weeklyMenu[day]?.[meal]||[])[0]||'';const found=dishImages.find(([re])=>re.test(first));return found?{url:found[1],label:found[2]}:{url:'https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=1200&q=85',label:'Mess meal'};}
 
-  function getDishImage(day, meal) {
-    const first = (weeklyMenu[day]?.[meal] || [])[0] || '';
-    const found = dishImages.find(([re]) => re.test(first));
-
-    return found
-      ? { url: found[1], label: found[2] }
-      : {
-          url: 'https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=1200&q=85',
-          label: 'Mess meal'
-        };
+  function renderMeal(meal){currentMeal=meal;const day=new Date().toLocaleDateString('en-US',{weekday:'long'});const items=dishesFor(day,meal);$('mealKicker').textContent=`ORIGINAL MESS MENU · ${day.toUpperCase()}`;$('mealTitle').textContent=mealNames[meal];$('mealTime').textContent=formatRange(meal);$('foodList').innerHTML=items.map(item=>`<div class="food-item"><span class="food-emoji">🍽️</span><div><strong>${safe(item)}</strong><small>From the weekly mess schedule</small></div></div>`).join('');const photo=getDishImage(day,meal);$('mealPhoto').onerror=()=>{$('mealPhoto').onerror=null;$('mealPhoto').src='https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=1200&q=80';};$('mealPhoto').src=photo.url;$('mealPhoto').alt=`Illustrative ${photo.label} image for ${items[0]||mealNames[meal]}`;$('mealPhotoCaption').textContent=`Illustrative ${photo.label} · check the listed menu for today's exact dishes`;document.querySelectorAll('.meal-tab').forEach(b=>{b.classList.toggle('active',b.dataset.meal===meal);const key=b.dataset.meal;b.querySelector('small').textContent=formatRange(key);});renderAttendance();}
+  function renderAttendance(){const all=read(ATTENDANCE_KEY,{}),key=new Date().toLocaleDateString('en-CA'),today=all[key]||{},had=Object.values(today).filter(v=>v==='had').length,skipped=Object.values(today).filter(v=>v==='skipped').length,status=today[currentMeal];$('mealTrackerSummary').textContent=`Today: ${had} had · ${skipped} skipped`;$('hadMealBtn').classList.toggle('chosen',status==='had');$('skippedMealBtn').classList.toggle('chosen',status==='skipped');$('mealTrackerMessage').textContent=status==='had'?'Marked as had.':status==='skipped'?'Marked as skipped.':'Mark it after your meal, or choose skipped.';renderStats();}
+  function setAttendance(status){const all=read(ATTENDANCE_KEY,{}),key=new Date().toLocaleDateString('en-CA');all[key]=all[key]||{};all[key][currentMeal]=status;write(ATTENDANCE_KEY,all);renderAttendance();}
+  function renderStats(){
+    const fb=read(FEEDBACK_KEY,[]).filter(f=>f.rating),avg=fb.length?fb.reduce((s,f)=>s+f.rating,0)/fb.length:0;
+    $('statRating').textContent=fb.length?`${avg.toFixed(1)} / 5`:'—';$('statRatingSub').textContent=fb.length?`${fb.length} rating${fb.length===1?'':'s'} so far`:'No ratings yet';
+    let open=0;try{open=getComplaints().filter(c=>(c.status||'Open')!=='Resolved').length;}catch(e){}
+    $('statComplaints').textContent=open;
+    const today=read(ATTENDANCE_KEY,{})[new Date().toLocaleDateString('en-CA')]||{},had=Object.values(today).filter(v=>v==='had').length;
+    $('statParticipation').textContent=`${Math.round(had/meals.length*100)}%`;$('statParticipationSub').textContent=`${had} of ${meals.length} meals today`;
   }
-
-  function renderMeal(meal) {
-    currentMeal = meal;
-
-    const day = new Date().toLocaleDateString('en-US', {
-      weekday: 'long'
-    });
-
-    const items = dishesFor(day, meal);
-
-    $('mealKicker').textContent =
-      `ORIGINAL MESS MENU · ${day.toUpperCase()}`;
-
-    $('mealTitle').textContent = mealNames[meal];
-    $('mealTime').textContent = formatRange(meal);
-
-    $('foodList').innerHTML = items.map(item => `
-      <div class="food-item">
-        <span class="food-emoji">🍽️</span>
-        <div>
-          <strong>${safe(item)}</strong>
-          <small>From the weekly mess schedule</small>
-        </div>
-      </div>
-    `).join('');
-
-    const photo = getDishImage(day, meal);
-
-    $('mealPhoto').src = photo.url;
-    $('mealPhoto').alt =
-      `Illustrative ${photo.label} image for ${items[0] || mealNames[meal]}`;
-
-    $('mealPhotoCaption').textContent =
-      `Illustrative ${photo.label} · check the listed menu for today's exact dishes`;
-
-    document.querySelectorAll('.meal-tab').forEach(b => {
-      b.classList.toggle('active', b.dataset.meal === meal);
-      b.querySelector('small').textContent = formatRange(b.dataset.meal);
-    });
-
-    renderAttendance();
-  }
-
-  // MEAL TRACKER
-
-  function renderAttendance() {
-    const all = read(ATTENDANCE_KEY, {});
-    const key = new Date().toLocaleDateString('en-CA');
-    const today = all[key] || {};
-
-    const had = Object.values(today).filter(v => v === 'had').length;
-    const skipped = Object.values(today).filter(v => v === 'skipped').length;
-
-    const status = today[currentMeal];
-
-    $('mealTrackerSummary').textContent =
-      `Today: ${had} had · ${skipped} skipped`;
-
-    $('hadMealBtn').classList.toggle('chosen', status === 'had');
-    $('skippedMealBtn').classList.toggle('chosen', status === 'skipped');
-
-    $('mealTrackerMessage').textContent =
-      status === 'had'
-        ? 'Marked as had.'
-        : status === 'skipped'
-          ? 'Marked as skipped.'
-          : 'Mark it after your meal, or choose skipped.';
-  }
-
-  function setAttendance(status) {
-    const all = read(ATTENDANCE_KEY, {});
-    const key = new Date().toLocaleDateString('en-CA');
-
-    all[key] = all[key] || {};
-    all[key][currentMeal] = status;
-
-    write(ATTENDANCE_KEY, all);
-    renderAttendance();
-  }
-
-  $('hadMealBtn').addEventListener('click', () => setAttendance('had'));
-  $('skippedMealBtn').addEventListener('click', () => setAttendance('skipped'));
-
-  document.querySelectorAll('.meal-tab').forEach(b =>
-    b.addEventListener('click', () => renderMeal(b.dataset.meal))
-  );
-
-  renderMeal('breakfast');
-
-  // MEAL TIMINGS AND ALERTS
-
-  let lastAlertKey = '';
-
-  function updateMealClock() {
-    const current = new Date();
-    const minute = current.getHours() * 60 + current.getMinutes();
-
-    const schedule = meals.map(key => ({
-      key,
-      start: timeMinutes(timings[key].start),
-      end: timeMinutes(timings[key].end)
-    }));
-
-    const active = schedule.find(m =>
-      minute >= m.start && minute < m.end
-    );
-
-    const next = schedule.find(m => minute < m.start);
-
-    let msg;
-
-    if (active) {
-      const remaining = active.end - minute;
-
-      $('nextMeal').textContent = mealNames[active.key];
-      $('nextMealTime').textContent =
-        `Closes at ${displayTime(timings[active.key].end)}`;
-
-      msg = remaining <= 30
-        ? `${mealNames[active.key]} is closing in ${remaining} minute${remaining === 1 ? '' : 's'} — head to the mess!`
-        : `${mealNames[active.key]} is being served now · closes at ${displayTime(timings[active.key].end)}.`;
-
-      if (remaining <= 30 && remaining > 0) {
-        toast(
-          `${mealNames[active.key]} closing in ${remaining} minutes`,
-          `${current.toDateString()}-${active.key}-closing`
-        );
-      }
-
-      if (minute - active.start < 2) {
-        toast(
-          `${mealNames[active.key]} service has started`,
-          `${current.toDateString()}-${active.key}-started`
-        );
-      }
-
-    } else {
-      const upcoming = next || schedule[0];
-      const label = next ? upcoming.key : 'breakfast';
-
-      $('nextMeal').textContent = mealNames[label];
-      $('nextMealTime').textContent =
-        `Starts at ${displayTime(timings[label].start)}`;
-
-      msg = `Next up: ${mealNames[label]} at ${displayTime(timings[label].start)}.`;
-    }
-
-    $('mealAlertText').textContent = msg;
-
-    $('mealAlert').classList.toggle(
-      'is-urgent',
-      !!active && active.end - minute <= 30
-    );
-  }
-
-  function toast(msg, key) {
-    if (lastAlertKey === key) return;
-
-    lastAlertKey = key;
-
-    $('mealToast').textContent = `⏰ ${msg}`;
-    $('mealToast').classList.remove('hidden');
-
-    setTimeout(() => {
-      $('mealToast').classList.add('hidden');
-    }, 6500);
-  }
-
-  updateMealClock();
-  setInterval(updateMealClock, 30000);
-
-  // WEEKLY MENU EXPLORER
-
-  function renderWeeklyMenu() {
-    const grid = $('weeklyMenuGrid');
-
-    grid.innerHTML = days.map(day => `
-      <article class="weekday-menu">
-        <h3>${day}</h3>
-        ${meals.map(m => `
-          <div>
-            <b>${mealNames[m]}</b>
-            <p>${dishesFor(day, m).map(safe).join('; ')}</p>
-          </div>
-        `).join('')}
-      </article>
-    `).join('');
-  }
-
-  $('menuDatePicker').value = new Date().toLocaleDateString('en-CA');
-
-  function showDateMenu(dateValue) {
-    if (!dateValue) return;
-
-    const d = new Date(`${dateValue}T12:00:00`);
-
-    const day = d.toLocaleDateString('en-US', {
-      weekday: 'long'
-    });
-
-    $('monthlyDetail').innerHTML = `
-      <strong>
-        ${d.toLocaleDateString('en-IN', {
-          day: 'numeric',
-          month: 'long',
-          year: 'numeric'
-        })} · ${day}
-      </strong>
-      ${meals.map(m => `
-        <span>
-          <b>${mealNames[m]}:</b>
-          ${dishesFor(day, m).map(safe).join('; ')}
-        </span>
-      `).join('')}
-    `;
-  }
-
-  $('menuDatePicker').addEventListener('change', e =>
-    showDateMenu(e.target.value)
-  );
-
-  $('showWeeklyMenu').addEventListener('click', () => {
-    $('weeklyMenuGrid').scrollIntoView({
-      behavior: 'smooth',
-      block: 'center'
-    });
-  });
-
-  renderWeeklyMenu();
-  showDateMenu($('menuDatePicker').value);
-
-  document.querySelectorAll('[data-scroll]').forEach(b => {
-    b.addEventListener('click', () => {
-      $(b.dataset.scroll)?.scrollIntoView({
-        behavior: 'smooth',
-        block: 'start'
-      });
-
-      document.querySelectorAll('.side-link').forEach(x =>
-        x.classList.remove('active')
-      );
-
-      if (b.classList.contains('side-link')) {
-        b.classList.add('active');
-      }
-    });
-  });
-
-  // MEAL RATINGS
-
-  document.querySelectorAll('[data-meal-rating]').forEach(b => {
-    b.addEventListener('click', () => {
-      mealStars = Number(b.dataset.mealRating);
-
-      document.querySelectorAll('[data-meal-rating]').forEach(s =>
-        s.classList.toggle(
-          'selected',
-          Number(s.dataset.mealRating) <= mealStars
-        )
-      );
-    });
-  });
-
-  $('submitMealRating').addEventListener('click', () => {
-    const review = $('mealReview').value.trim();
-
-    if (!mealStars) {
-      $('mealRatingMessage').textContent =
-        'Please choose a star rating.';
-      return;
-    }
-
-    const entries = read(FEEDBACK_KEY, []);
-
-    entries.unshift({
-      type: 'Meal rating',
-      meal: $('ratedMeal').value,
-      rating: mealStars,
-      review: review || 'No comment',
-      date: new Date().toLocaleString()
-    });
-
-    write(FEEDBACK_KEY, entries);
-
-    $('mealRatingMessage').textContent =
-      'Thanks! Rating saved in this browser demo.';
-
-    $('mealReview').value = '';
-    mealStars = 0;
-
-    document.querySelectorAll('[data-meal-rating]').forEach(s =>
-      s.classList.remove('selected')
-    );
-  });
-
-  // FOOD POLL
-
-  function renderPollResults() {
-    const votes = read(POLL_KEY, {
-      'Jeera rice': 0,
-      'Lemon rice': 0
-    });
-
-    const total = votes['Jeera rice'] + votes['Lemon rice'];
-
-    $('pollResults').classList.remove('hidden');
-
-    $('pollResults').innerHTML = ['Jeera rice', 'Lemon rice'].map(o => {
-      const pct = total
-        ? Math.round(votes[o] / total * 100)
-        : 0;
-
-      return `
-        <div class="poll-result-row">
-          <div class="poll-result-label">
-            <span>${o}</span>
-            <strong>${pct}% · ${votes[o]} votes</strong>
-          </div>
-          <div class="poll-bar">
-            <span style="width:${pct}%"></span>
-          </div>
-        </div>
-      `;
-    }).join('');
-  }
-
-  $('votePoll').addEventListener('click', () => {
-    const choice = document.querySelector(
-      'input[name="ricePoll"]:checked'
-    );
-
-    if (!choice) {
-      $('pollMessage').textContent = 'Choose an option first.';
-      return;
-    }
-
-    if (localStorage.getItem(VOTED_KEY)) {
-      $('pollMessage').textContent =
-        'You have already voted on this browser.';
-
-      renderPollResults();
-      return;
-    }
-
-    const votes = read(POLL_KEY, {
-      'Jeera rice': 0,
-      'Lemon rice': 0
-    });
-
-    votes[choice.value] = (votes[choice.value] || 0) + 1;
-
-    write(POLL_KEY, votes);
-    localStorage.setItem(VOTED_KEY, 'yes');
-
-    $('pollMessage').textContent =
-      'Your vote has been counted on this device.';
-
-    renderPollResults();
-  });
-
-  // COMPLAINTS
-
-  const starterComplaints = [
-    {
-      id: 1,
-      category: 'Food quality',
-      title: 'Lunch dal was too watery',
-      description: 'Could the consistency be checked for the next few lunches?',
-      upvotes: 12,
-      downvotes: 0,
-      status: 'Under review'
-    },
-    {
-      id: 2,
-      category: 'Hygiene',
-      title: 'More regular table cleaning',
-      description: 'Some tables need cleaning between meal batches.',
-      upvotes: 8,
-      downvotes: 0,
-      status: 'Open'
-    },
-    {
-      id: 3,
-      category: 'Meal timings',
-      title: 'Dinner queue gets long',
-      description: 'Could serving counters be managed to reduce waiting?',
-      upvotes: 5,
-      downvotes: 0,
-      status: 'Open'
-    }
-  ];
-
-  function getComplaints() {
-    return read(COMPLAINT_KEY, starterComplaints).map(c => ({
-      ...c,
-      upvotes: c.upvotes ?? c.votes ?? 0,
-      downvotes: c.downvotes ?? 0
-    }));
-  }
-
-  function renderComplaints() {
-    const list = getComplaints();
-    const myVotes = read(VOTE_KEY, {});
-
-    $('complaintList').innerHTML = list.length
-      ? list.map(c => {
-          const mine = myVotes[c.id] || '';
-
-          return `
-            <article class="complaint-item">
-              <div class="vote-stack">
-                <button
-                  class="complaint-vote ${mine === 'up' ? 'vote-selected' : ''}"
-                  data-vote="up"
-                  data-id="${c.id}"
-                  aria-label="Agree with complaint"
-                >
-                  ▲<span>${c.upvotes}</span>
-                </button>
-
-                <button
-                  class="complaint-vote downvote ${mine === 'down' ? 'vote-selected' : ''}"
-                  data-vote="down"
-                  data-id="${c.id}"
-                  aria-label="Disagree with complaint"
-                >
-                  ▼<span>${c.downvotes}</span>
-                </button>
-              </div>
-
-              <div class="complaint-content">
-                <div class="complaint-title">${safe(c.title)}</div>
-                <div class="complaint-meta">
-                  ${safe(c.category)} · Community complaint
-                </div>
-                <div class="complaint-desc">
-                  ${safe(c.description)}
-                </div>
-
-                ${c.image
-                  ? `<img class="complaint-attachment" src="${c.image}" alt="Photo attached to complaint">`
-                  : ''
-                }
-
-                <span class="complaint-status">
-                  ${safe(c.status || 'Open')}
-                </span>
-              </div>
-            </article>
-          `;
-        }).join('')
-      : '<p class="complaint-empty">No complaints yet. You can be the first to raise one.</p>';
-
-    $('complaintList').querySelectorAll('[data-vote]').forEach(b => {
-      b.addEventListener('click', () => {
-        const id = b.dataset.id;
-        const type = b.dataset.vote;
-
-        const votes = read(VOTE_KEY, {});
-        const previous = votes[id] || '';
-
-        const updated = getComplaints().map(c => {
-          if (String(c.id) !== String(id)) return c;
-
-          if (previous === 'up') {
-            c.upvotes = Math.max(0, c.upvotes - 1);
-          }
-
-          if (previous === 'down') {
-            c.downvotes = Math.max(0, c.downvotes - 1);
-          }
-
-          if (previous !== type) {
-            if (type === 'up') c.upvotes++;
-            else c.downvotes++;
-          }
-
-          return c;
-        });
-
-        votes[id] = previous === type ? '' : type;
-
-        write(VOTE_KEY, votes);
-        write(COMPLAINT_KEY, updated);
-
-        renderComplaints();
-      });
-    });
-  }
-
-  // COMPLAINT IMAGE UPLOAD
-
-  $('complaintImage').addEventListener('change', () => {
-    const file = $('complaintImage').files[0];
-
-    selectedComplaintImage = '';
-
-    $('complaintImagePreview').classList.add('hidden');
-    $('complaintImagePreview').innerHTML = '';
-
-    if (!file) return;
-
-    if (!file.type.startsWith('image/') || file.size > 5 * 1024 * 1024) {
-      $('complaintMessage').textContent =
-        'Choose an image under 5 MB.';
-
-      $('complaintImage').value = '';
-      return;
-    }
-
-    const reader = new FileReader();
-
-    reader.onload = () => {
-      const img = new Image();
-
-      img.onload = () => {
-        const scale = Math.min(1, 900 / img.width);
-
-        const canvas = document.createElement('canvas');
-
-        canvas.width = Math.round(img.width * scale);
-        canvas.height = Math.round(img.height * scale);
-
-        canvas.getContext('2d').drawImage(
-          img,
-          0,
-          0,
-          canvas.width,
-          canvas.height
-        );
-
-        selectedComplaintImage =
-          canvas.toDataURL('image/jpeg', 0.72);
-
-        $('complaintImagePreview').innerHTML = `
-          <img src="${selectedComplaintImage}" alt="Preview">
-          <span>Photo attached</span>
-        `;
-
-        $('complaintImagePreview').classList.remove('hidden');
-      };
-
-      img.src = reader.result;
-    };
-
-    reader.readAsDataURL(file);
-  });
-
-  // POST COMPLAINT
-
-  $('submitComplaint').addEventListener('click', () => {
-    const description = $('complaintText').value.trim();
-
-    if (description.length < 8) {
-      $('complaintMessage').textContent =
-        'Please describe the issue in a few words.';
-      return;
-    }
-
-    const list = getComplaints();
-
-    list.unshift({
-      id: Date.now(),
-      category: $('complaintCategory').value,
-      title: description.length > 55
-        ? description.slice(0, 52) + '…'
-        : description,
-      description,
-      image: selectedComplaintImage,
-      upvotes: 0,
-      downvotes: 0,
-      status: 'Open'
-    });
-
-    write(COMPLAINT_KEY, list);
-
-    $('complaintText').value = '';
-    $('complaintImage').value = '';
-
-    selectedComplaintImage = '';
-
-    $('complaintImagePreview').classList.add('hidden');
-
-    $('complaintMessage').textContent =
-      'Complaint posted in this browser demo.';
-
-    renderComplaints();
-  });
-
-  renderComplaints();
-
-  // ADMIN WEEKLY MENU EDITOR
-
-  days.forEach(day =>
-    $('adminDay').add(new Option(day, day))
-  );
-
-  function renderDishEditor() {
-    const day = $('adminDay').value;
-    const meal = $('adminMeal').value;
-    const list = weeklyMenu[day][meal] || [];
-
-    $('adminDishList').innerHTML = list.length
-      ? list.map((dish, i) => `
-          <div class="admin-dish-row">
-            <span>${safe(dish)}</span>
-            <button type="button" data-remove-dish="${i}">
-              Remove
-            </button>
-          </div>
-        `).join('')
-      : '<div class="admin-empty">No dishes for this meal.</div>';
-
-    $('adminDishList').querySelectorAll('[data-remove-dish]').forEach(b => {
-      b.addEventListener('click', () => {
-        weeklyMenu[day][meal].splice(
-          Number(b.dataset.removeDish),
-          1
-        );
-
-        renderDishEditor();
-      });
-    });
-  }
-
-  $('adminDay').addEventListener('change', renderDishEditor);
-  $('adminMeal').addEventListener('change', renderDishEditor);
-
-  $('addDish').addEventListener('click', () => {
-    const input = $('newDish');
-    const dish = input.value.trim();
-
-    if (!dish) {
-      $('adminMenuMessage').textContent =
-        'Enter a dish name first.';
-      return;
-    }
-
-    weeklyMenu[$('adminDay').value][$('adminMeal').value].push(dish);
-
-    input.value = '';
-
-    renderDishEditor();
-
-    $('adminMenuMessage').textContent =
-      'Dish added. Publish to save.';
-  });
-
-  $('saveMenu').addEventListener('click', () => {
-    write(MENU_KEY, weeklyMenu);
-
-    $('adminMenuMessage').textContent =
-      'Menu saved in this browser.';
-
-    renderMeal(currentMeal);
-    renderWeeklyMenu();
-    showDateMenu($('menuDatePicker').value);
-  });
-
+  $('hadMealBtn').addEventListener('click',()=>setAttendance('had'));$('skippedMealBtn').addEventListener('click',()=>setAttendance('skipped'));document.querySelectorAll('.meal-tab').forEach(b=>b.addEventListener('click',()=>renderMeal(b.dataset.meal)));renderMeal('breakfast');
+
+  let lastAlertKey='';function updateMealClock(){const current=new Date(),minute=current.getHours()*60+current.getMinutes(),schedule=meals.map(key=>({key,start:timeMinutes(timings[key].start),end:timeMinutes(timings[key].end)}));const active=schedule.find(m=>minute>=m.start&&minute<m.end),next=schedule.find(m=>minute<m.start);let msg;if(active){const remaining=active.end-minute;$('nextMealLine').textContent=`Now: ${mealNames[active.key]} · closes ${displayTime(timings[active.key].end)}`;msg=remaining<=30?`${mealNames[active.key]} is closing in ${remaining} minute${remaining===1?'':'s'} — head to the mess!`:`${mealNames[active.key]} is being served now · closes at ${displayTime(timings[active.key].end)}.`;if(remaining<=30&&remaining>0)toast(`${mealNames[active.key]} closing in ${remaining} minutes`,`${current.toDateString()}-${active.key}-closing`);if(minute-active.start<2)toast(`${mealNames[active.key]} service has started`,`${current.toDateString()}-${active.key}-started`);}else{const upcoming=next||schedule[0],label=next?upcoming.key:'breakfast';$('nextMealLine').textContent=`Next: ${mealNames[label]} · starts ${displayTime(timings[label].start)}`;msg=`Next up: ${mealNames[label]} at ${displayTime(timings[label].start)}.`;} $('mealAlertText').textContent=msg;$('mealAlert').classList.toggle('is-urgent',!!active&&active.end-minute<=30);}
+  function toast(msg,key){if(lastAlertKey===key)return;lastAlertKey=key;$('mealToast').textContent=`⏰ ${msg}`;$('mealToast').classList.remove('hidden');setTimeout(()=>$('mealToast').classList.add('hidden'),6500);}
+  updateMealClock();setInterval(updateMealClock,30000);
+
+  // Date picker + weekly menu explorer
+  function renderWeeklyMenu(){const grid=$('weeklyMenuGrid');grid.innerHTML=days.map(day=>`<article class="weekday-menu"><h3>${day}</h3>${meals.map(m=>`<div><b>${mealNames[m]}</b><p>${dishesFor(day,m).map(safe).join('; ')}</p></div>`).join('')}</article>`).join('');}
+  $('menuDatePicker').value=new Date().toLocaleDateString('en-CA');function showDateMenu(dateValue){if(!dateValue)return;const d=new Date(`${dateValue}T12:00:00`),day=d.toLocaleDateString('en-US',{weekday:'long'});$('monthlyDetail').innerHTML=`<strong>${d.toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'})} · ${day}</strong>`+meals.map(m=>`<span><b>${mealNames[m]}:</b> ${dishesFor(day,m).map(safe).join('; ')}</span>`).join('');}
+  $('menuDatePicker').addEventListener('change',e=>showDateMenu(e.target.value));$('showWeeklyMenu').addEventListener('click',()=>{$('weeklyMenuGrid').scrollIntoView({behavior:'smooth',block:'center'});});renderWeeklyMenu();showDateMenu($('menuDatePicker').value);
+  document.querySelectorAll('[data-scroll]').forEach(b=>b.addEventListener('click',()=>{$(b.dataset.scroll)?.scrollIntoView({behavior:'smooth',block:'start'});document.querySelectorAll('.side-link').forEach(x=>x.classList.remove('active'));if(b.classList.contains('side-link'))b.classList.add('active');}));
+
+  // Meal ratings
+  document.querySelectorAll('[data-meal-rating]').forEach(b=>b.addEventListener('click',()=>{mealStars=Number(b.dataset.mealRating);document.querySelectorAll('[data-meal-rating]').forEach(s=>s.classList.toggle('selected',Number(s.dataset.mealRating)<=mealStars));}));
+  $('submitMealRating').addEventListener('click',()=>{const review=$('mealReview').value.trim();if(!mealStars){$('mealRatingMessage').textContent='Please choose a star rating.';return;}const entries=read(FEEDBACK_KEY,[]);entries.unshift({type:'Meal rating',meal:$('ratedMeal').value,rating:mealStars,review:review||'No comment',date:new Date().toLocaleString()});write(FEEDBACK_KEY,entries);$('mealRatingMessage').textContent='Thanks! Rating saved in this browser demo.';renderStats();$('mealReview').value='';mealStars=0;document.querySelectorAll('[data-meal-rating]').forEach(s=>s.classList.remove('selected'));});
+
+  function renderPollResults(){const votes=read(POLL_KEY,{'Jeera rice':0,'Lemon rice':0}),total=votes['Jeera rice']+votes['Lemon rice'];$('pollResults').classList.remove('hidden');$('pollResults').innerHTML=['Jeera rice','Lemon rice'].map(o=>{const pct=total?Math.round(votes[o]/total*100):0;return `<div class="poll-result-row"><div class="poll-result-label"><span>${o}</span><strong>${pct}% · ${votes[o]} votes</strong></div><div class="poll-bar"><span style="width:${pct}%"></span></div></div>`;}).join('');}
+  $('votePoll').addEventListener('click',()=>{const choice=document.querySelector('input[name="ricePoll"]:checked');if(!choice){$('pollMessage').textContent='Choose an option first.';return;}if(localStorage.getItem(VOTED_KEY)){$('pollMessage').textContent='You have already voted on this browser.';renderPollResults();return;}const votes=read(POLL_KEY,{'Jeera rice':0,'Lemon rice':0});votes[choice.value]=(votes[choice.value]||0)+1;write(POLL_KEY,votes);localStorage.setItem(VOTED_KEY,'yes');$('pollMessage').textContent='Your vote has been counted on this device.';renderPollResults();});
+
+  const starterComplaints=[{id:1,category:'Food quality',title:'Lunch dal was too watery',description:'Could the consistency be checked for the next few lunches?',upvotes:12,downvotes:0,status:'Under review'},{id:2,category:'Hygiene',title:'More regular table cleaning',description:'Some tables need cleaning between meal batches.',upvotes:8,downvotes:0,status:'Open'},{id:3,category:'Meal timings',title:'Dinner queue gets long',description:'Could serving counters be managed to reduce waiting?',upvotes:5,downvotes:0,status:'Open'}];
+  function getComplaints(){return read(COMPLAINT_KEY,starterComplaints).map(c=>({...c,upvotes:c.upvotes??c.votes??0,downvotes:c.downvotes??0}));}
+  function renderComplaints(){const list=getComplaints(),myVotes=read(VOTE_KEY,{});renderStats();$('complaintList').innerHTML=list.length?list.map(c=>{const mine=myVotes[c.id]||'';return `<article class="complaint-item"><div class="vote-stack"><button class="complaint-vote ${mine==='up'?'vote-selected':''}" data-vote="up" data-id="${c.id}" aria-label="Agree with complaint">▲<span>${c.upvotes}</span></button><button class="complaint-vote downvote ${mine==='down'?'vote-selected':''}" data-vote="down" data-id="${c.id}" aria-label="Disagree with complaint">▼<span>${c.downvotes}</span></button></div><div class="complaint-content"><div class="complaint-title">${safe(c.title)}</div><div class="complaint-meta">${safe(c.category)} · Community complaint</div><div class="complaint-desc">${safe(c.description)}</div>${c.image?`<img class="complaint-attachment" src="${safe(c.image)}" alt="Photo attached to complaint">`:''}<span class="complaint-status" data-status="${safe(c.status||'Open')}">${safe(c.status||'Open')}</span></div></article>`;}).join(''):'<p class="complaint-empty">No complaints yet. You can be the first to raise one.</p>';
+    $('complaintList').querySelectorAll('[data-vote]').forEach(b=>b.addEventListener('click',()=>{const id=b.dataset.id,type=b.dataset.vote,votes=read(VOTE_KEY,{}),previous=votes[id]||'',updated=getComplaints().map(c=>{if(String(c.id)!==String(id))return c;if(previous==='up')c.upvotes=Math.max(0,c.upvotes-1);if(previous==='down')c.downvotes=Math.max(0,c.downvotes-1);if(previous!==type){if(type==='up')c.upvotes++;else c.downvotes++;}return c;});votes[id]=previous===type?'':type;write(VOTE_KEY,votes);write(COMPLAINT_KEY,updated);renderComplaints();}));}
+  $('complaintImage').addEventListener('change',()=>{const file=$('complaintImage').files[0];selectedComplaintImage='';$('complaintImagePreview').classList.add('hidden');$('complaintImagePreview').innerHTML='';if(!file)return;if(!file.type.startsWith('image/')||file.size>5*1024*1024){$('complaintMessage').textContent='Choose an image under 5 MB.';$('complaintImage').value='';return;}const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{const scale=Math.min(1,900/img.width),canvas=document.createElement('canvas');canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);selectedComplaintImage=canvas.toDataURL('image/jpeg',.72);$('complaintImagePreview').innerHTML=`<img src="${selectedComplaintImage}" alt="Preview"><span>Photo attached</span>`;$('complaintImagePreview').classList.remove('hidden');};img.src=reader.result;};reader.readAsDataURL(file);});
+  $('submitComplaint').addEventListener('click',()=>{const description=$('complaintText').value.trim();if(description.length<8){$('complaintMessage').textContent='Please describe the issue in a few words.';return;}const list=getComplaints();list.unshift({id:Date.now(),category:$('complaintCategory').value,title:description.length>55?description.slice(0,52)+'…':description,description,image:selectedComplaintImage,upvotes:0,downvotes:0,status:'Open'});write(COMPLAINT_KEY,list);$('complaintText').value='';$('complaintImage').value='';selectedComplaintImage='';$('complaintImagePreview').classList.add('hidden');$('complaintMessage').textContent='Complaint posted in this browser demo.';renderComplaints();});renderComplaints();
+
+  // Admin weekly menu editor: edits go to a draft and reach students only when published
+  const COMMON_DAY='__common__';let draft={week:clone(weeklyMenu),common:clone(commonMenu)},editing=-1;
+  days.forEach(day=>$('adminDay').add(new Option(day,day)));$('adminDay').add(new Option('Every day (common items)',COMMON_DAY));
+  const draftList=()=>{const day=$('adminDay').value,meal=$('adminMeal').value,src=day===COMMON_DAY?draft.common:(draft.week[day]=draft.week[day]||{});return src[meal]=src[meal]||[];};
+  const menuNote=(t,warn)=>{$('adminMenuMessage').textContent=t;$('adminMenuMessage').classList.toggle('is-warn',!!warn);};
+  const markDirty=()=>menuNote('You have unpublished changes. Press “Publish menu updates” to show them to students.',true);
+  function renderDishEditor(){const list=draftList();
+    $('adminDishList').innerHTML=list.length?list.map((dish,i)=>editing===i
+      ?`<div class="admin-dish-row editing"><input class="admin-input" id="editDishInput" value="${safe(dish)}" aria-label="Edit dish"><span class="dish-actions"><button type="button" data-save-dish="${i}">Save</button><button type="button" data-cancel-dish>Cancel</button></span></div>`
+      :`<div class="admin-dish-row"><span>${safe(dish)}</span><span class="dish-actions"><button type="button" data-edit-dish="${i}">Edit</button><button type="button" data-remove-dish="${i}">Remove</button></span></div>`).join(''):'<div class="admin-empty">No dishes for this meal.</div>';
+    const box=$('adminDishList');
+    box.querySelectorAll('[data-edit-dish]').forEach(b=>b.addEventListener('click',()=>{editing=Number(b.dataset.editDish);renderDishEditor();$('editDishInput')?.focus();}));
+    box.querySelectorAll('[data-remove-dish]').forEach(b=>b.addEventListener('click',()=>{list.splice(Number(b.dataset.removeDish),1);editing=-1;markDirty();renderDishEditor();}));
+    box.querySelectorAll('[data-save-dish]').forEach(b=>b.addEventListener('click',()=>{const v=$('editDishInput').value.trim();if(!v){menuNote('A dish name cannot be empty.',true);return;}list[Number(b.dataset.saveDish)]=v;editing=-1;markDirty();renderDishEditor();}));
+    box.querySelectorAll('[data-cancel-dish]').forEach(b=>b.addEventListener('click',()=>{editing=-1;renderDishEditor();}));
+    $('editDishInput')?.addEventListener('keydown',e=>{if(e.key==='Enter')box.querySelector('[data-save-dish]').click();if(e.key==='Escape'){editing=-1;renderDishEditor();}});}
+  const changeSelection=()=>{editing=-1;renderDishEditor();};
+  $('adminDay').addEventListener('change',changeSelection);$('adminMeal').addEventListener('change',changeSelection);
+  function addDish(){const input=$('newDish'),dish=input.value.trim();if(!dish){menuNote('Enter a dish name first.',true);return;}draftList().push(dish);input.value='';markDirty();renderDishEditor();}
+  $('addDish').addEventListener('click',addDish);$('newDish').addEventListener('keydown',e=>{if(e.key==='Enter')addDish();});
+  $('saveMenu').addEventListener('click',()=>{weeklyMenu=clone(draft.week);commonMenu=clone(draft.common);write(MENU_KEY,weeklyMenu);write(COMMON_KEY,commonMenu);editing=-1;renderDishEditor();renderMeal(currentMeal);renderWeeklyMenu();showDateMenu($('menuDatePicker').value);menuNote('Published! Students now see the updated menu.',false);});
+  $('discardMenu').addEventListener('click',()=>{draft={week:clone(weeklyMenu),common:clone(commonMenu)};editing=-1;renderDishEditor();menuNote('Unpublished changes discarded.',false);});
+  $('resetMenu').addEventListener('click',()=>{draft={week:clone(originalWeek),common:clone(common)};editing=-1;renderDishEditor();markDirty();});
   renderDishEditor();
 
-  // ADMIN MEAL TIMINGS
 
-  function renderTimingFields() {
-    $('adminTimingFields').innerHTML = meals.map(m => `
-      <div class="timing-row">
-        <strong>${mealNames[m]}</strong>
+  // Meal timing admin controls
+  function renderTimingFields(){$('adminTimingFields').innerHTML=meals.map(m=>`<div class="timing-row"><strong>${mealNames[m]}</strong><label>Opens<input type="time" id="${m}Start" value="${timings[m].start}"></label><label>Closes<input type="time" id="${m}End" value="${timings[m].end}"></label></div>`).join('');}
+  renderTimingFields();$('saveTimings').addEventListener('click',()=>{for(const m of meals){const start=$(`${m}Start`).value,end=$(`${m}End`).value;if(!start||!end||timeMinutes(end)<=timeMinutes(start)){$('timingMessage').textContent=`Check ${mealNames[m]} timing: closing must be after opening.`;return;}timings[m]={start,end};}write(TIMING_KEY,timings);$('timingMessage').textContent='Meal timings updated in this browser.';renderMeal(currentMeal);updateMealClock();});
 
-        <label>
-          Opens
-          <input type="time" id="${m}Start" value="${timings[m].start}">
-        </label>
+  $('resetTimings').addEventListener('click',()=>{timings=clone(defaultTimings);renderTimingFields();$('timingMessage').textContent='Default timings restored in the form. Press “Save meal timings” to apply.';});
 
-        <label>
-          Closes
-          <input type="time" id="${m}End" value="${timings[m].end}">
-        </label>
-      </div>
-    `).join('');
+  // Notices: admin publishes, student panel renders the same local data
+  function renderNotices(){const notices=read(NOTICE_KEY,[]);$('studentNotices').innerHTML=notices.length?notices.map(n=>`<article class="notice-card"><div class="notice-symbol mint">✦</div><div><div class="notice-meta">MESS UPDATE <span>·</span> ${safe(n.date)}</div><h3>${safe(n.title)}</h3><p>${safe(n.body)}</p></div></article>`).join(''):'<p class="admin-empty">No new notices right now.</p>';
+    $('adminNotices').innerHTML=notices.length?notices.map((n,i)=>`<div class="admin-review-row"><strong>${safe(n.title)}</strong><div>${safe(n.body)}</div><small>${safe(n.date)}</small><button type="button" class="mini-danger" data-del-notice="${i}">Delete</button></div>`).join(''):'<p class="admin-empty">No notices published yet.</p>';
+    $('adminNotices').querySelectorAll('[data-del-notice]').forEach(b=>b.addEventListener('click',()=>{const list=read(NOTICE_KEY,[]);list.splice(Number(b.dataset.delNotice),1);write(NOTICE_KEY,list);renderNotices();renderAdmin();}));}
+  $('publishNotice').addEventListener('click',()=>{const title=$('noticeTitle').value.trim(),body=$('noticeBody').value.trim(),msg=$('noticeMessage');if(!title||!body){msg.textContent='Enter both a title and a message.';return;}const notices=read(NOTICE_KEY,[]);notices.unshift({title,body,date:new Date().toLocaleString('en-IN',{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'})});write(NOTICE_KEY,notices);$('noticeTitle').value='';$('noticeBody').value='';msg.textContent='Notice published. Students can see it now.';renderNotices();renderAdmin();});renderNotices();
+
+  const starText=n=>'★'.repeat(n)+'☆'.repeat(5-n);
+  function openLightbox(src){let box=$('photoLightbox');if(!box){box=document.createElement('div');box.id='photoLightbox';box.className='lightbox hidden';box.innerHTML='<button type="button" class="lightbox-close" aria-label="Close photo">×</button><img alt="Complaint photo, full size">';document.body.appendChild(box);box.addEventListener('click',e=>{if(e.target===box||e.target.classList.contains('lightbox-close'))box.classList.add('hidden');});document.addEventListener('keydown',e=>{if(e.key==='Escape')box.classList.add('hidden');});}box.querySelector('img').src=src;box.classList.remove('hidden');}
+  function renderAdmin(){
+    const all=getComplaints(),feedback=read(FEEDBACK_KEY,[]).filter(f=>f.rating),notices=read(NOTICE_KEY,[]);
+    const openCount=all.filter(c=>(c.status||'Open')!=='Resolved').length,avg=feedback.length?feedback.reduce((s,f)=>s+f.rating,0)/feedback.length:0;
+    const poll=read(POLL_KEY,{'Jeera rice':0,'Lemon rice':0}),total=poll['Jeera rice']+poll['Lemon rice'];
+    const today=read(ATTENDANCE_KEY,{})[new Date().toLocaleDateString('en-CA')]||{},had=Object.values(today).filter(v=>v==='had').length;
+    // Overview cards
+    $('adminOverview').innerHTML=[
+      [openCount,'Open complaints',`${all.length-openCount} resolved · ${all.length} total`],
+      [feedback.length?avg.toFixed(1)+' / 5':'—','Average rating',`${feedback.length} meal rating${feedback.length===1?'':'s'}`],
+      [total,'Poll votes',total?(poll['Jeera rice']===poll['Lemon rice']?'Tied':(poll['Jeera rice']>poll['Lemon rice']?'Jeera rice':'Lemon rice')+' leads'):'No votes yet'],
+      [notices.length,'Notices live',notices[0]?safe(notices[0].title):'None published'],
+      [`${had}/${meals.length}`,'Meals marked today','Student attendance check-ins']
+    ].map(([b,l,s])=>`<div class="overview-tile"><b>${b}</b><span>${l}</span><small>${s}</small></div>`).join('');
+    // Complaints with photo preview + status
+    const filter=$('adminComplaintFilter').value,shown=all.filter(c=>filter==='All'||(c.status||'Open')===filter);
+    $('adminComplaints').innerHTML=shown.length?shown.map(c=>{const st=c.status||'Open';return `<div class="admin-complaint-row"><div class="admin-complaint-main"><strong>${safe(c.title)}</strong><small>${safe(c.category)} · ▲ ${c.upvotes} · ▼ ${c.downvotes}${c.image?' · 📷 photo attached':''}</small>${c.description&&c.description!==c.title?`<p class="admin-complaint-desc">${safe(c.description)}</p>`:''}${c.image?`<button type="button" class="photo-thumb" data-photo="${c.id}" aria-label="View complaint photo"><img class="admin-complaint-photo" src="${safe(c.image)}" alt="Complaint photo"><span>Tap to enlarge</span></button>`:''}</div><div class="status-wrap"><span class="complaint-status" data-status="${safe(st)}">${safe(st)}</span><select data-complaint-status="${c.id}" aria-label="Change complaint status"><option ${st==='Open'?'selected':''}>Open</option><option ${st==='Under review'?'selected':''}>Under review</option><option ${st==='Resolved'?'selected':''}>Resolved</option></select></div></div>`;}).join(''):'<p class="admin-empty">No complaints to show.</p>';
+    $('adminComplaints').querySelectorAll('[data-complaint-status]').forEach(s=>s.addEventListener('change',()=>{const id=s.dataset.complaintStatus;write(COMPLAINT_KEY,getComplaints().map(c=>String(c.id)===String(id)?{...c,status:s.value}:c));renderComplaints();renderAdmin();}));
+    $('adminComplaints').querySelectorAll('[data-photo]').forEach(b=>b.addEventListener('click',()=>{const c=getComplaints().find(x=>String(x.id)===b.dataset.photo);if(c&&c.image)openLightbox(c.image);}));
+    // Ratings
+    const dist=[5,4,3,2,1].map(n=>[n,feedback.filter(f=>f.rating===n).length]),perMeal={};feedback.forEach(f=>{const k=f.meal||'Other';(perMeal[k]=perMeal[k]||[]).push(f.rating);});
+    $('adminRatingSummary').innerHTML=feedback.length?`<div class="rating-summary"><div class="rating-big"><b>${avg.toFixed(1)}</b><span>${starText(Math.round(avg))}</span><small>${feedback.length} rating${feedback.length===1?'':'s'}</small></div><div class="rating-bars">${dist.map(([n,c])=>`<div class="rating-bar-row"><span>${n}★</span><div class="admin-poll-bar"><span style="width:${c/feedback.length*100}%"></span></div><em>${c}</em></div>`).join('')}</div></div><div class="per-meal">${Object.entries(perMeal).map(([m,r])=>`<span class="meal-chip">${safe(m)} · ${(r.reduce((a,b)=>a+b,0)/r.length).toFixed(1)} (${r.length})</span>`).join('')}</div>`:'';
+    $('adminFeedback').innerHTML=feedback.length?feedback.slice(0,25).map(f=>`<div class="admin-review-row"><strong>${starText(f.rating)} · ${safe(f.type||'Feedback')} · ${safe(f.date)}</strong><div>${f.meal?safe(f.meal)+' — ':''}${safe(f.review)}</div></div>`).join(''):'<p class="admin-empty">No meal ratings submitted on this browser yet.</p>';
+    // Poll
+    $('adminPollResults').innerHTML=['Jeera rice','Lemon rice'].map(o=>`<div class="admin-poll-line"><span>${o}</span><b>${poll[o]} vote${poll[o]===1?'':'s'} · ${total?Math.round(poll[o]/total*100):0}%</b></div><div class="admin-poll-bar"><span style="width:${total?poll[o]/total*100:0}%"></span></div>`).join('')+`<p>${total} total vote${total===1?'':'s'} on this device</p>`;
   }
-
-  renderTimingFields();
-
-  $('saveTimings').addEventListener('click', () => {
-    for (const m of meals) {
-      const start = $(`${m}Start`).value;
-      const end = $(`${m}End`).value;
-
-      if (!start || !end || timeMinutes(end) <= timeMinutes(start)) {
-        $('timingMessage').textContent =
-          `Check ${mealNames[m]} timing: closing must be after opening.`;
-        return;
-      }
-
-      timings[m] = { start, end };
-    }
-
-    write(TIMING_KEY, timings);
-
-    $('timingMessage').textContent =
-      'Meal timings updated in this browser.';
-
-    renderMeal(currentMeal);
-    updateMealClock();
-  });
-
-  // ADMIN NOTICES
-
-  function renderNotices() {
-    const notices = read(NOTICE_KEY, []);
-
-    $('studentNotices').innerHTML = notices.length
-      ? notices.map(n => `
-          <article class="notice-card">
-            <div class="notice-symbol mint">✦</div>
-            <div>
-              <div class="notice-meta">
-                MESS UPDATE <span>·</span> ${safe(n.date)}
-              </div>
-              <h3>${safe(n.title)}</h3>
-              <p>${safe(n.body)}</p>
-            </div>
-          </article>
-        `).join('')
-      : '<p class="admin-empty">No new notices right now.</p>';
-
-    $('adminNotices').innerHTML = notices.length
-      ? notices.map(n => `
-          <div class="admin-review-row">
-            <strong>${safe(n.title)}</strong>
-            <div>${safe(n.body)}</div>
-            <small>${safe(n.date)}</small>
-          </div>
-        `).join('')
-      : '<p class="admin-empty">No notices published yet.</p>';
-  }
-
-  $('publishNotice').addEventListener('click', () => {
-    const title = $('noticeTitle').value.trim();
-    const body = $('noticeBody').value.trim();
-
-    if (!title || !body) {
-      $('adminNotices').textContent =
-        'Enter both a title and message.';
-      return;
-    }
-
-    const notices = read(NOTICE_KEY, []);
-
-    notices.unshift({
-      title,
-      body,
-      date: new Date().toLocaleDateString('en-IN')
-    });
-
-    write(NOTICE_KEY, notices);
-
-    $('noticeTitle').value = '';
-    $('noticeBody').value = '';
-
-    renderNotices();
-  });
-
-  renderNotices();
-
-  // ADMIN DASHBOARD
-
-  function renderAdmin() {
-    const complaints = getComplaints();
-
-    $('adminComplaints').innerHTML = complaints.length
-      ? complaints.map(c => `
-          <div class="admin-complaint-row">
-            <div>
-              <strong>${safe(c.title)}</strong>
-
-              <small>
-                ${safe(c.category)} · ▲ ${c.upvotes} · ▼ ${c.downvotes}
-                ${c.image ? ' · 📷 photo attached' : ''}
-              </small>
-
-              ${c.image
-                ? `<img class="admin-complaint-photo" src="${c.image}" alt="Complaint photo">`
-                : ''
-              }
-            </div>
-
-            <select data-complaint-status="${c.id}">
-              <option ${c.status === 'Open' ? 'selected' : ''}>Open</option>
-              <option ${c.status === 'Under review' ? 'selected' : ''}>Under review</option>
-              <option ${c.status === 'Resolved' ? 'selected' : ''}>Resolved</option>
-            </select>
-          </div>
-        `).join('')
-      : '<p class="admin-empty">No complaints yet.</p>';
-
-    $('adminComplaints').querySelectorAll('[data-complaint-status]').forEach(s => {
-      s.addEventListener('change', () => {
-        const id = s.dataset.complaintStatus;
-
-        write(
-          COMPLAINT_KEY,
-          getComplaints().map(c =>
-            String(c.id) === String(id)
-              ? { ...c, status: s.value }
-              : c
-          )
-        );
-
-        renderComplaints();
-        renderAdmin();
-      });
-    });
-
-    const feedback = read(FEEDBACK_KEY, []);
-
-    $('adminFeedback').innerHTML = feedback.length
-      ? feedback.map(f => `
-          <div class="admin-review-row">
-            <strong>
-              ${'★'.repeat(f.rating)}${'☆'.repeat(5 - f.rating)}
-              · ${safe(f.type || 'Feedback')} · ${safe(f.date)}
-            </strong>
-
-            <div>
-              ${f.meal ? safe(f.meal) + ' — ' : ''}
-              ${safe(f.review)}
-            </div>
-          </div>
-        `).join('')
-      : '<p class="admin-empty">No feedback submitted on this browser yet.</p>';
-
-    const poll = read(POLL_KEY, {
-      'Jeera rice': 0,
-      'Lemon rice': 0
-    });
-
-    const total = poll['Jeera rice'] + poll['Lemon rice'];
-
-    $('adminPollResults').innerHTML =
-      ['Jeera rice', 'Lemon rice'].map(o => `
-        <div class="admin-poll-line">
-          <span>${o}</span>
-          <b>
-            ${poll[o]} votes ·
-            ${total ? Math.round(poll[o] / total * 100) : 0}%
-          </b>
-        </div>
-
-        <div class="admin-poll-bar">
-          <span style="width:${total ? poll[o] / total * 100 : 0}%"></span>
-        </div>
-      `).join('') +
-      `<p>${total} total votes on this device</p>`;
-
-    $('adminOverview').innerHTML = `
-      <div class="overview-tile">
-        <b>${complaints.length}</b>
-        <span>Complaints</span>
-      </div>
-
-      <div class="overview-tile">
-        <b>${feedback.length}</b>
-        <span>Meal ratings</span>
-      </div>
-
-      <div class="overview-tile">
-        <b>${total}</b>
-        <span>Poll votes</span>
-      </div>
-
-      <div class="overview-tile">
-        <b>${read(NOTICE_KEY, []).length}</b>
-        <span>Notices</span>
-      </div>
-    `;
-
-    renderNotices();
-  }
-
-  renderAdmin();
-
+  $('adminComplaintFilter').addEventListener('change',renderAdmin);
+  renderAdmin();renderStats();
 })();
