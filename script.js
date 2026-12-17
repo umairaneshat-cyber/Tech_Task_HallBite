@@ -123,10 +123,18 @@
   updateMealClock();setInterval(updateMealClock,30000);
 
   // Date picker + weekly menu explorer
-  function renderWeeklyMenu(){const grid=$('weeklyMenuGrid');grid.innerHTML=days.map(day=>`<article class="weekday-menu"><h3>${day}</h3>${meals.map(m=>`<div><b>${mealNames[m]}</b><p>${dishesFor(day,m).map(safe).join('; ')}</p></div>`).join('')}</article>`).join('');}
+  function renderWeeklyMenu(){const grid=$('weeklyMenuGrid'),today=new Date().toLocaleDateString('en-US',{weekday:'long'});grid.innerHTML=days.map(day=>`<details class="weekday-menu"${day===today?' open':''}><summary><span>${day}</span>${day===today?'<em class="today-badge">Today</em>':''}</summary><div class="day-body">${meals.map(m=>`<div><b>${mealNames[m]}</b><p>${dishesFor(day,m).map(safe).join('; ')}</p></div>`).join('')}</div></details>`).join('');}
   $('menuDatePicker').value=new Date().toLocaleDateString('en-CA');function showDateMenu(dateValue){if(!dateValue)return;const d=new Date(`${dateValue}T12:00:00`),day=d.toLocaleDateString('en-US',{weekday:'long'});$('monthlyDetail').innerHTML=`<strong>${d.toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'})} · ${day}</strong>`+meals.map(m=>`<span><b>${mealNames[m]}:</b> ${dishesFor(day,m).map(safe).join('; ')}</span>`).join('');}
   $('menuDatePicker').addEventListener('change',e=>showDateMenu(e.target.value));$('showWeeklyMenu').addEventListener('click',()=>{$('weeklyMenuGrid').scrollIntoView({behavior:'smooth',block:'center'});});renderWeeklyMenu();showDateMenu($('menuDatePicker').value);
-  document.querySelectorAll('[data-scroll]').forEach(b=>b.addEventListener('click',()=>{$(b.dataset.scroll)?.scrollIntoView({behavior:'smooth',block:'start'});document.querySelectorAll('.side-link').forEach(x=>x.classList.remove('active'));if(b.classList.contains('side-link'))b.classList.add('active');}));
+  // Student navigation: "Monthly Menu" is its own tab; every other link returns to the overview page
+  const studentApp=$('studentApp');
+  function setView(v){studentApp.dataset.view=v;const bc=document.querySelector('.breadcrumb strong');if(bc)bc.textContent=v==='monthly'?'Monthly menu':'Overview';}
+  document.querySelectorAll('[data-scroll],[data-view]').forEach(b=>b.addEventListener('click',()=>{
+    const view=b.dataset.view||'overview',target=b.dataset.scroll;setView(view);
+    document.querySelectorAll('.side-link').forEach(x=>x.classList.remove('active'));
+    const link=view==='monthly'?document.querySelector('.side-link[data-view="monthly"]'):(b.classList.contains('side-link')?b:document.querySelector(`.side-link[data-scroll="${target}"]`));link?.classList.add('active');
+    setTimeout(()=>{if(view==='monthly')window.scrollTo({top:0,behavior:'smooth'});else if(target)$(target)?.scrollIntoView({behavior:'smooth',block:'start'});},0);
+  }));
 
   // Meal ratings
   document.querySelectorAll('[data-meal-rating]').forEach(b=>b.addEventListener('click',()=>{mealStars=Number(b.dataset.mealRating);document.querySelectorAll('[data-meal-rating]').forEach(s=>s.classList.toggle('selected',Number(s.dataset.mealRating)<=mealStars));}));
