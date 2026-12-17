@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style-additions.css" />
 </head>
 <body>
   <section class="role-screen" id="roleScreen">
@@ -38,14 +39,14 @@
     <aside class="sidebar">
       <a class="brand" href="#"><span class="brand-mark">H</span><span>hall<span class="brand-accent">bite</span></span></a>
       <div class="side-label">CAMPUS</div>
-      <button class="side-link active"><span class="side-icon">⌂</span> Overview</button>
-      <button class="side-link" data-scroll="menu"><span class="side-icon">▤</span> Mess menu</button>
-      <button class="side-link" data-scroll="monthly"><span class="side-icon">▦</span> Monthly menu</button>
-      <button class="side-link" data-scroll="rateMeal"><span class="side-icon">★</span> Rate a meal</button>
+      <button class="side-link active" data-scroll="overview"><span class="side-icon">⌂</span> Overview</button>
+      <button class="side-link" data-scroll="menu"><span class="side-icon">▤</span> Mess Menu</button>
+      <button class="side-link" data-scroll="monthly"><span class="side-icon">▦</span> Monthly Menu</button>
+      <button class="side-link" data-scroll="rateMeal"><span class="side-icon">★</span> Rate a Meal</button>
       <button class="side-link" data-scroll="complaints"><span class="side-icon">☷</span> Complaints</button>
-      <button class="side-link" data-scroll="poll"><span class="side-icon">◉</span> Food polls</button>
-      <button class="side-link" data-scroll="messHead"><span class="side-icon">☎</span> Mess team</button>
+      <button class="side-link" data-scroll="poll"><span class="side-icon">◉</span> Food Polls</button>
       <button class="side-link" data-scroll="notices"><span class="side-icon">◷</span> Notices</button>
+      <button class="side-link" data-scroll="messHead"><span class="side-icon">☎</span> Mess Help &amp; Contacts</button>
       <div class="sidebar-bottom">
         <div class="help-card"><div class="help-icon">✦</div><strong>Have a suggestion?</strong><p>Rate meals or report an issue to help improve your mess.</p><button data-scroll="rateMeal">Rate a meal <span>↗</span></button></div>
         <div class="profile"><div class="avatar">U</div><div><strong>Campus resident</strong><small>Student account</small></div><span class="dots">•••</span></div>
@@ -61,43 +62,41 @@
 
       <div class="meal-alert" id="mealAlert" role="status" aria-live="polite"><span class="alert-icon">◷</span><span id="mealAlertText">Checking today's meal timings…</span></div>
       <div class="meal-toast hidden" id="mealToast" role="status" aria-live="polite"></div>
-
-      <section class="welcome">
+      <section class="welcome" id="overview">
         <div>
           <div class="eyebrow"><span class="live-dot"></span> YOUR MESS, AT A GLANCE</div>
-          <h1>Good evening<span class="wave"> ✦</span></h1>
+          <h1><span id="greeting">Good evening</span><span class="wave"> ✦</span></h1>
           <p>What's cooking today?</p>
         </div>
         <div class="welcome-art" aria-hidden="true"><div class="art-circle circle-one"></div><div class="art-circle circle-two"></div><span>🍜</span><small>made for campus life</small></div>
       </section>
 
-      <section class="hero-carousel" aria-label="About SNVH Mess">
+      <section class="hero-carousel" id="heroCarousel" aria-label="About SNVH Mess" aria-roledescription="carousel">
         <div class="carousel-slide active" data-slide="0">
-          <img src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=1600&q=85" alt="A welcoming campus dining space">
-          <div class="carousel-shade"></div><div class="carousel-copy"><span class="eyebrow">A PLACE THAT FEELS LIKE HOME</span><h2>SNVH Mess — serving campus life for 25 years.</h2><p>Good food, familiar faces, and a place to gather every day.</p></div>
+          <img class="carousel-img" src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=1600&q=85" alt="A busy campus dining hall">
+          <div class="carousel-shade"></div>
+          <div class="carousel-copy"><h2><svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v6M12 16v6M2 12h6M16 12h6M5 5l4 4M15 15l4 4M19 5l-4 4M9 15l-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>SNVH Mess</h2><p class="carousel-line">Operating for <em>12 Years</em></p><p class="carousel-tag">Good Food • Great Company • A Better Campus Life</p></div>
         </div>
         <div class="carousel-slide" data-slide="1">
-          <img src="https://images.unsplash.com/photo-1567521464027-f127ff144326?auto=format&fit=crop&w=1600&q=85" alt="A dining hall meal service counter">
-          <div class="carousel-shade"></div><div class="carousel-copy"><span class="eyebrow">MADE FRESH FOR YOUR DAY</span><h2>From the first breakfast to dinner.</h2><p>See what's being served and plan your meals with HallBite.</p></div>
+          <img class="carousel-img" src="https://images.unsplash.com/photo-1567521464027-f127ff144326?auto=format&fit=crop&w=1600&q=85" alt="Meals being served at the counter">
+          <div class="carousel-shade"></div>
+          <div class="carousel-copy"><h2><svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v6M12 16v6M2 12h6M16 12h6M5 5l4 4M15 15l4 4M19 5l-4 4M9 15l-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>Fresh meals, every day</h2><p class="carousel-line">Breakfast to dinner, <em>planned for you</em></p><p class="carousel-tag">Check the menu • Track your meals • Never miss a meal</p></div>
         </div>
         <div class="carousel-slide" data-slide="2">
-          <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1600&q=85" alt="A shared dining space">
-          <div class="carousel-shade"></div><div class="carousel-copy"><span class="eyebrow">MORE THAN A MEAL</span><h2>Your everyday campus table.</h2><p>Stay updated, share feedback, and make the mess experience better.</p></div>
+          <img class="carousel-img" src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1600&q=85" alt="Students sharing a meal together">
+          <div class="carousel-shade"></div>
+          <div class="carousel-copy"><h2><svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v6M12 16v6M2 12h6M16 12h6M5 5l4 4M15 15l4 4M19 5l-4 4M9 15l-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>Your voice, your mess</h2><p class="carousel-line">Rate, vote and <em>raise issues</em></p><p class="carousel-tag">Student feedback shapes what is served</p></div>
         </div>
-        <div class="carousel-controls"><button type="button" id="carouselPrev" aria-label="Previous slide">‹</button><div id="carouselDots" class="carousel-dots"><button class="active" data-go-slide="0" aria-label="Slide 1"></button><button data-go-slide="1" aria-label="Slide 2"></button><button data-go-slide="2" aria-label="Slide 3"></button></div><button type="button" id="carouselNext" aria-label="Next slide">›</button></div>
-        <div class="thali-decoration" aria-hidden="true">🍛</div>
-      </section>
-
-      <section class="section mess-head-section" id="messHead">
-        <div class="section-heading"><div><div class="eyebrow">HERE TO HELP</div><h2>Know your mess team</h2></div><span class="demo-tag">DEMO CONTACTS</span></div>
-        <div class="mess-head-card"><div class="mess-head-avatar">SN</div><div><strong>Mess Head — Mr. Arindam Sen</strong><p>For menu, service and general mess-related queries.</p><small>Demo contact: 00000 00000</small></div></div>
-        <p class="demo-disclaimer">Sample names and numbers for layout preview only. Replace with verified SNVH Mess contacts before publishing.</p>
+        <button type="button" class="carousel-arrow prev" id="carouselPrev" aria-label="Previous slide">‹</button>
+        <button type="button" class="carousel-arrow next" id="carouselNext" aria-label="Next slide">›</button>
+        <div id="carouselDots" class="carousel-dots"><button class="active" data-go-slide="0" aria-label="Slide 1"></button><button data-go-slide="1" aria-label="Slide 2"></button><button data-go-slide="2" aria-label="Slide 3"></button></div>
       </section>
 
       <section class="stats-grid">
-        <article class="stat-card"><div class="stat-top"><span>Today's menu</span><span class="stat-icon peach">▤</span></div><strong>4 meals</strong><small>Breakfast · Lunch · Snacks · Dinner</small></article>
-        <article class="stat-card"><div class="stat-top"><span>Next meal</span><span class="stat-icon green">◷</span></div><strong id="nextMeal">Dinner</strong><small id="nextMealTime">Today · 7:30 PM</small></article>
-        <article class="stat-card"><div class="stat-top"><span>Mess updates</span><span class="stat-icon yellow">✦</span></div><strong>2 notices</strong><small>Stay in the loop</small></article>
+        <article class="stat-card"><div class="stat-top"><span>Today's menu</span><span class="stat-icon peach">▤</span></div><strong>4 meals</strong><small id="nextMealLine">Breakfast · Lunch · Snacks · Dinner</small></article>
+        <article class="stat-card"><div class="stat-top"><span>Average rating</span><span class="stat-icon yellow">★</span></div><strong id="statRating">—</strong><small id="statRatingSub">No ratings yet</small></article>
+        <article class="stat-card"><div class="stat-top"><span>Active complaints</span><span class="stat-icon peach">☷</span></div><strong id="statComplaints">0</strong><small><button type="button" class="stat-link" data-scroll="complaints">View all →</button></small></article>
+        <article class="stat-card"><div class="stat-top"><span>Meal participation</span><span class="stat-icon green">◉</span></div><strong id="statParticipation">0%</strong><small id="statParticipationSub">0 of 4 meals today</small></article>
       </section>
 
       <section class="section" id="menu">
@@ -105,8 +104,7 @@
         <div class="menu-tabs" role="tablist">
           <button class="meal-tab active" data-meal="breakfast">☀ <span>Breakfast</span><small>7:00–10:00 AM</small></button>
           <button class="meal-tab" data-meal="lunch">◉ <span>Lunch</span><small>12:00–2:00 PM</small></button>
-          <button class="meal-tab" data-meal="snacks">◒ <span>Snacks</span><small>4:00–6:00 PM</small></button>
-          <button class="meal-tab" data-meal="dinner">☾ <span>Dinner</span><small>7:00–9:00 PM</small></button>
+          <button class="meal-tab" data-meal="snacks">◒ <span>Snacks</span><small>4:00–6:00 PM</small></button><button class="meal-tab" data-meal="dinner">☾ <span>Dinner</span><small>7:00–9:00 PM</small></button>
         </div>
         <div class="menu-card">
           <div class="menu-card-head"><div><span class="meal-kicker" id="mealKicker">START YOUR DAY RIGHT</span><h3 id="mealTitle">Breakfast</h3></div><span class="meal-time" id="mealTime">7:30 AM — 9:00 AM</span></div>
@@ -135,7 +133,6 @@
           <div class="rating-row meal-rating" aria-label="Rate recent meal"><button class="rating" data-meal-rating="1">★</button><button class="rating" data-meal-rating="2">★</button><button class="rating" data-meal-rating="3">★</button><button class="rating" data-meal-rating="4">★</button><button class="rating" data-meal-rating="5">★</button></div>
           <textarea id="mealReview" placeholder="What did you think of this meal?"></textarea><button class="submit-button" id="submitMealRating">Send rating <span>→</span></button><p class="feedback-message" id="mealRatingMessage" aria-live="polite"></p>
         </section>
-
         <section class="section feature-card poll-card" id="poll">
           <div class="eyebrow">YOUR PICK, YOUR PLATE</div><h2>Quick food poll</h2><p class="feature-copy">Help decide the next rice special!</p>
           <div class="poll-question">What should be served this Friday?</div>
@@ -151,20 +148,29 @@
           <div class="complaint-list" id="complaintList"></div>
           <div class="feature-card complaint-form"><h3>Raise a complaint</h3><p class="feature-copy">Already reported? Upvote it instead so the mess team can see what matters most.</p>
             <label class="field-label" for="complaintCategory">Category</label><select id="complaintCategory"><option>Food quality</option><option>Hygiene</option><option>Meal timings</option><option>Water / facilities</option><option>Other</option></select>
-            <label class="field-label" for="complaintText">What's the issue?</label><textarea id="complaintText" placeholder="Describe the issue respectfully..."></textarea>
-            <label class="field-label" for="complaintImage">Add a picture (optional)</label><input class="image-input" type="file" id="complaintImage" accept="image/*"><div id="complaintImagePreview" class="image-preview hidden"></div>
-            <button class="submit-button" id="submitComplaint">Post complaint <span>→</span></button><p class="feedback-message" id="complaintMessage" aria-live="polite"></p>
+            <label class="field-label" for="complaintText">What's the issue?</label><textarea id="complaintText" placeholder="Describe the issue respectfully..."></textarea><label class="field-label" for="complaintImage">Add a picture (optional)</label><input class="image-input" type="file" id="complaintImage" accept="image/*"><div id="complaintImagePreview" class="image-preview hidden"></div><button class="submit-button" id="submitComplaint">Post complaint <span>→</span></button><p class="feedback-message" id="complaintMessage" aria-live="polite"></p>
           </div>
         </div>
       </section>
 
       <div class="lower-grid">
         <section class="section notice-section" id="notices">
-          <div class="section-heading"><div><div class="eyebrow">FROM YOUR MESS</div><h2>Latest notices</h2></div><button class="text-button">View all <span>↗</span></button></div>
+          <div class="section-heading"><div><div class="eyebrow">FROM YOUR MESS</div><h2>Latest notices</h2></div><span class="demo-tag">MESS UPDATES</span></div>
           <div id="studentNotices"><p class="admin-empty">No new notices right now.</p></div>
         </section>
-      </div>
 
+
+      </div>
+      <section class="section mess-head-section" id="messHead">
+        <div class="section-heading"><div><div class="eyebrow">HERE TO HELP</div><h2>Mess Help &amp; Contacts</h2></div><span class="demo-tag">DEMO CONTACTS</span></div>
+        <div class="contact-grid">
+          <article class="mess-head-card"><div class="mess-head-avatar">SN</div><div><strong>Mess Head — Mr. Arindam Sen</strong><p>Menu, service and general mess-related queries.</p><small>Demo contact: 00000 00000</small></div><a class="contact-call" href="tel:0000000000" aria-label="Call the mess head">Call</a></article>
+          <article class="mess-head-card"><div class="mess-head-avatar alt">HD</div><div><strong>Mess Help Desk</strong><p>Meal timing changes, token or entry problems.</p><small>Demo contact: 00000 00000 · During meal hours</small></div><a class="contact-call" href="tel:0000000000" aria-label="Call the help desk">Call</a></article>
+          <article class="mess-head-card"><div class="mess-head-avatar alt2">HF</div><div><strong>Hygiene &amp; Facilities</strong><p>Cleanliness, drinking water and seating issues.</p><small>Demo contact: 00000 00000</small></div><a class="contact-call" href="tel:0000000000" aria-label="Call hygiene and facilities">Call</a></article>
+        </div>
+        <div class="help-shortcuts"><span>Quick help:</span><button type="button" data-scroll="complaints">Report an issue</button><button type="button" data-scroll="rateMeal">Rate a meal</button><button type="button" data-scroll="notices">Read notices</button></div>
+        <p class="demo-disclaimer">Sample names and numbers for layout preview only. Replace with verified SNVH Mess contacts before publishing.</p>
+      </section>
       <footer>Made for campus life <span>♥</span> <small>HALLBITE · A student-first mess companion</small></footer>
     </main>
   </div>
@@ -175,51 +181,27 @@
       <div class="eyebrow">MESS MANAGEMENT</div><h1>Admin workspace</h1>
       <p class="admin-intro">Welcome! This is your starting point for managing a campus mess.</p>
       <div class="admin-warning">⚠️ <span><strong>Demo mode:</strong> Changes are saved only in this browser. A backend is needed to share updates, ratings and complaints across student devices.</span></div>
-
       <section class="admin-panel admin-login" id="adminLogin">
-        <span class="eyebrow">DEMO VERIFICATION</span><h2>Mess admin sign-in</h2><p>Enter your name and any numeric demo ID to continue.</p>
-        <label class="field-label" for="adminName">Your name</label><input id="adminName" class="admin-input" placeholder="Enter your name">
-        <label class="field-label" for="adminId">Verification ID</label><input id="adminId" class="admin-input" inputmode="numeric" placeholder="Any number for demo">
-        <button class="submit-button" id="adminLoginBtn">Enter admin board →</button><p id="adminLoginMessage" class="feedback-message"></p>
-      </section>
-
-      <div id="adminBoard" class="hidden">
+          <span class="eyebrow">DEMO VERIFICATION</span><h2>Mess admin sign-in</h2><p>Enter your name and any numeric demo ID to continue.</p>
+          <label class="field-label" for="adminName">Your name</label><input id="adminName" class="admin-input" placeholder="Enter your name">
+          <label class="field-label" for="adminId">Verification ID</label><input id="adminId" class="admin-input" inputmode="numeric" placeholder="Any number for demo">
+          <button class="submit-button" id="adminLoginBtn">Enter admin board →</button><p id="adminLoginMessage" class="feedback-message"></p>
+        </section>
+        <div id="adminBoard" class="hidden">
         <div class="admin-welcome" id="adminWelcome"></div>
         <section class="admin-panel"><span class="eyebrow">OVERVIEW</span><h2>Mess at a glance</h2><div id="adminOverview" class="admin-overview"></div></section>
-
         <div class="admin-manager">
-          <section class="admin-panel timing-panel">
-            <span class="eyebrow">SERVICE HOURS</span><h2>Manage meal timings</h2>
-            <p>Changes update the student meal cards and closing alerts in this browser demo.</p>
-            <div id="adminTimingFields" class="timing-fields"></div>
-            <button class="submit-button" id="saveTimings">Save meal timings →</button><p id="timingMessage" class="feedback-message"></p>
-          </section>
-
-          <section class="admin-panel">
-            <span class="eyebrow">MENU CONTROL</span><h2>Manage weekly & monthly menu</h2>
-            <p>Choose a weekday and meal, then add or remove dishes.</p>
-            <div class="admin-form-grid"><label>Day<select id="adminDay"></select></label><label>Meal<select id="adminMeal"><option value="breakfast">Breakfast</option><option value="lunch">Lunch</option><option value="snacks">Snacks</option><option value="dinner">Dinner</option></select></label></div>
-            <div id="adminDishList"></div><div class="admin-add-row"><input id="newDish" placeholder="Enter a dish"><button class="submit-button" id="addDish">+ Add</button></div>
-            <button class="submit-button" id="saveMenu">Publish menu updates →</button><p id="adminMenuMessage" class="feedback-message"></p>
-          </section>
-
-          <section class="admin-panel"><span class="eyebrow">STUDENT VOICE</span><h2>Complaints</h2><div id="adminComplaints"></div></section>
-          <section class="admin-panel"><span class="eyebrow">MEAL REVIEWS</span><h2>Student meal ratings</h2><div id="adminFeedback"></div></section>
-          <section class="admin-panel"><span class="eyebrow">CAMPUS POLL & FOOD INSIGHTS</span><h2>Poll results and dish ratings</h2><div id="adminPollResults"></div><div id="dishInsights"></div></section>
-
-          <section class="admin-panel">
-            <span class="eyebrow">ANNOUNCEMENTS</span><h2>Publish a notice</h2>
-            <input id="noticeTitle" class="admin-input" placeholder="Notice title">
-            <textarea id="noticeBody" placeholder="Write an update for students"></textarea>
-            <button class="submit-button" id="publishNotice">Publish notice →</button><div id="adminNotices"></div>
-          </section>
-        </div>
-      </div>
-
+<section class="admin-panel timing-panel"><span class="eyebrow">SERVICE HOURS</span><h2>Manage meal timings</h2><p>Changes update the student meal cards and closing alerts in this browser demo.</p><div id="adminTimingFields" class="timing-fields"></div><div class="admin-btn-row"><button class="submit-button" id="saveTimings">Save meal timings →</button><button type="button" class="ghost-button" id="resetTimings">Restore defaults</button></div><p id="timingMessage" class="feedback-message"></p></section>
+<section class="admin-panel"><span class="eyebrow">MENU CONTROL</span><h2>Manage weekly & monthly menu</h2><p>Choose a weekday and meal, then add or remove dishes.</p>
+<div class="admin-form-grid"><label>Day<select id="adminDay"></select></label><label>Meal<select id="adminMeal"><option value="breakfast">Breakfast</option><option value="lunch">Lunch</option><option value="snacks">Snacks</option><option value="dinner">Dinner</option></select></label></div>
+<div id="adminDishList"></div><div class="admin-add-row"><input id="newDish" placeholder="Enter a dish"><button class="submit-button" id="addDish">+ Add</button></div><div class="admin-btn-row"><button class="submit-button" id="saveMenu">Publish menu updates →</button><button type="button" class="ghost-button" id="discardMenu">Discard changes</button><button type="button" class="ghost-button" id="resetMenu">Reset to original</button></div><p id="adminMenuMessage" class="feedback-message"></p></section>
+<section class="admin-panel"><span class="eyebrow">STUDENT VOICE</span><h2>Complaints</h2><div class="admin-filter"><label for="adminComplaintFilter">Show</label><select id="adminComplaintFilter"><option>All</option><option>Open</option><option>Under review</option><option>Resolved</option></select></div><div id="adminComplaints"></div></section>
+<section class="admin-panel"><span class="eyebrow">MEAL REVIEWS</span><h2>Student meal ratings</h2><div id="adminRatingSummary"></div><div id="adminFeedback"></div></section>
+<section class="admin-panel"><span class="eyebrow">CAMPUS POLL</span><h2>Poll results</h2><p class="admin-poll-q">What should be served this Friday?</p><div id="adminPollResults"></div></section>
+        <section class="admin-panel"><span class="eyebrow">ANNOUNCEMENTS</span><h2>Publish a notice</h2><input id="noticeTitle" class="admin-input" placeholder="Notice title"><textarea id="noticeBody" placeholder="Write an update for students"></textarea><button class="submit-button" id="publishNotice">Publish notice →</button><p id="noticeMessage" class="feedback-message" aria-live="polite"></p><div id="adminNotices"></div></section></div></div>
       <button class="back-student" id="switchRoleAdminBottom">← Back to role selection</button>
     </main>
   </section>
-
   <script src="script.js"></script>
 </body>
 </html>
