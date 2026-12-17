@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css"/>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <section class="role-screen" id="roleScreen">
@@ -34,13 +34,13 @@
     <div class="role-footer">HALLBITE <span>·</span> MADE FOR CAMPUS LIFE</div>
   </section>
 
-  <div class="app-shell hidden" id="studentApp">
+  <div class="app-shell hidden" id="studentApp" data-view="overview">
     <aside class="sidebar">
       <a class="brand" href="#"><span class="brand-mark">H</span><span>hall<span class="brand-accent">bite</span></span></a>
       <div class="side-label">CAMPUS</div>
       <button class="side-link active" data-scroll="overview"><span class="side-icon">⌂</span> Overview</button>
       <button class="side-link" data-scroll="menu"><span class="side-icon">▤</span> Mess Menu</button>
-      <button class="side-link" data-scroll="monthly"><span class="side-icon">▦</span> Monthly Menu</button>
+      <button class="side-link" data-view="monthly"><span class="side-icon">▦</span> Monthly Menu</button>
       <button class="side-link" data-scroll="rateMeal"><span class="side-icon">★</span> Rate a Meal</button>
       <button class="side-link" data-scroll="complaints"><span class="side-icon">☷</span> Complaints</button>
       <button class="side-link" data-scroll="poll"><span class="side-icon">◉</span> Food Polls</button>
@@ -72,17 +72,17 @@
 
       <section class="hero-carousel" id="heroCarousel" aria-label="About SNVH Mess" aria-roledescription="carousel">
         <div class="carousel-slide active" data-slide="0">
-          <img class="carousel-img" src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=1600&q=85" alt="A busy campus dining hall">
+          <img class="carousel-img" src="assets/mess-hall-1.jpg" alt="SNVH Mess dining hall">
           <div class="carousel-shade"></div>
           <div class="carousel-copy"><h2><svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v6M12 16v6M2 12h6M16 12h6M5 5l4 4M15 15l4 4M19 5l-4 4M9 15l-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>SNVH Mess</h2><p class="carousel-line">Operating for <em>12 Years</em></p><p class="carousel-tag">Good Food • Great Company • A Better Campus Life</p></div>
         </div>
         <div class="carousel-slide" data-slide="1">
-          <img class="carousel-img" src="https://images.unsplash.com/photo-1567521464027-f127ff144326?auto=format&fit=crop&w=1600&q=85" alt="Meals being served at the counter">
+          <img class="carousel-img" src="assets/mess-hall-2.jpg" alt="SNVH Mess hall during meal time">
           <div class="carousel-shade"></div>
           <div class="carousel-copy"><h2><svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v6M12 16v6M2 12h6M16 12h6M5 5l4 4M15 15l4 4M19 5l-4 4M9 15l-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>Fresh meals, every day</h2><p class="carousel-line">Breakfast to dinner, <em>planned for you</em></p><p class="carousel-tag">Check the menu • Track your meals • Never miss a meal</p></div>
         </div>
         <div class="carousel-slide" data-slide="2">
-          <img class="carousel-img" src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1600&q=85" alt="Students sharing a meal together">
+          <img class="carousel-img" src="assets/mess-hall-3.jpg" alt="Students having meals in the mess">
           <div class="carousel-shade"></div>
           <div class="carousel-copy"><h2><svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v6M12 16v6M2 12h6M16 12h6M5 5l4 4M15 15l4 4M19 5l-4 4M9 15l-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>Your voice, your mess</h2><p class="carousel-line">Rate, vote and <em>raise issues</em></p><p class="carousel-tag">Student feedback shapes what is served</p></div>
         </div>
@@ -110,11 +110,12 @@
           <div class="meal-photo-wrap"><img id="mealPhoto" class="meal-photo" src="https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=1200&q=80" alt="A meal served at the campus mess"><span id="mealPhotoCaption">A look at the meal</span></div>
           <div class="food-list" id="foodList"></div>
           <div class="meal-tracker"><div><strong>Did you have this meal?</strong><small id="mealTrackerSummary">Track your mess attendance day by day.</small></div><div class="tracker-actions"><button type="button" id="hadMealBtn">✓ Had it</button><button type="button" id="skippedMealBtn">Skipped</button></div><p id="mealTrackerMessage" aria-live="polite"></p></div>
-          <div class="menu-footer"><span>Menu may vary slightly by hall.</span><span class="menu-status"><i></i> Menu available</span></div>
+          <div class="menu-footer"><span>Menu may vary slightly by hall.</span><button type="button" class="text-button" data-view="monthly">View full week →</button><span class="menu-status"><i></i> Menu available</span></div>
         </div>
       </section>
 
       <section class="section monthly-section" id="monthly">
+        <button type="button" class="back-link" data-view="overview" data-scroll="menu">← Back to overview</button>
         <div class="section-heading"><div><div class="eyebrow">PLAN AHEAD</div><h2>Explore mess menu</h2></div><span class="demo-tag">WEEKLY SCHEDULE</span></div>
         <div class="monthly-card">
           <div class="menu-explore-controls"><label>Check menu by date <input type="date" id="menuDatePicker"></label><button type="button" id="showWeeklyMenu" class="text-button">View weekly menu</button></div>
