@@ -377,3 +377,19 @@ body .carousel-copy em{color:#b9ea8c !important;}
   .admin-complaint-row{flex-direction:column}.status-wrap{align-items:flex-start;flex-direction:row;align-items:center}
   .mess-head-card{flex-wrap:wrap}
 }
+
+
+/* ---------- Monthly Menu as its own tab ---------- */
+#studentApp:not([data-view="monthly"]) #monthly{display:none}
+#studentApp[data-view="monthly"] .main-content>*:not(.topbar):not(#monthly):not(footer){display:none}
+.back-link{display:inline-flex;align-items:center;gap:6px;margin-bottom:14px;padding:8px 14px;border:1px solid #9eafa0;border-radius:999px;background:#fff;color:var(--green);font-weight:700;font-size:13px}
+.back-link:hover{background:var(--soft)}
+.menu-footer{flex-wrap:wrap;align-items:center}
+.weekly-menu-grid{align-items:start}
+.weekday-menu{padding:0}
+.weekday-menu summary{display:flex;align-items:center;gap:8px;padding:13px 14px;list-style:none;cursor:pointer;font:800 15px Manrope,sans-serif;color:var(--green-dark)}
+.weekday-menu summary::-webkit-details-marker{display:none}
+.weekday-menu summary::after{content:"▾";margin-left:auto;transition:transform .2s}
+.weekday-menu[open] summary::after{transform:rotate(180deg)}
+.weekday-menu .day-body{padding:0 14px 12px}
+.today-badge{padding:2px 9px;border-radius:99px;background:var(--green);color:#fff !important;font:700 10px "DM Sans",sans-serif;font-style:normal}
