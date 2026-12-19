@@ -416,3 +416,155 @@ body .carousel-copy em{color:#b9ea8c !important;}
 .admin-special-row small{display:block;color:#435247;margin-top:3px}
 .admin-special-row button{padding:8px 12px;border:1px solid #d9a18f;border-radius:8px;background:#fff0eb;color:#a03a2a;cursor:pointer}
 @media(max-width:560px){.special-admin-form{grid-template-columns:1fr}.special-admin-form label:nth-child(3),.special-admin-form label:nth-child(5){grid-column:auto}.special-card-image{height:170px}}
+
+/* ===== Phone-first responsive layout ===== */
+@media (max-width: 700px) {
+  html, body { width:100%; max-width:100%; overflow-x:hidden; }
+  .app-shell, #studentApp, #adminApp, .main-content, .admin-main { width:100%; min-width:0; max-width:100%; }
+  .app-shell { display:block; }
+  .main-content { padding:0 12px 24px; }
+
+  /* Keep the full navigation available without squeezing labels. */
+  .sidebar { width:100%; max-width:100%; padding:8px 10px; gap:7px; overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:thin; }
+  .side-link { flex:0 0 auto; white-space:nowrap; min-height:42px; }
+
+  .topbar { min-width:0; gap:8px; padding:10px 0; }
+  .mobile-brand { font-size:17px; white-space:nowrap; }
+  .top-actions { min-width:0; gap:6px; }
+  .date-pill { padding:6px 9px; font-size:11px; white-space:nowrap; }
+  .welcome { align-items:flex-start; gap:8px; }
+  .welcome > div { min-width:0; }
+  .welcome h1 { overflow-wrap:anywhere; }
+
+  .section, .feature-card, .menu-card, .monthly-card, .admin-panel { min-width:0; max-width:100%; }
+  .section { margin-bottom:14px; padding:15px !important; }
+  .section-heading { align-items:flex-start; flex-direction:column; gap:7px; }
+  .section-heading h2, .feature-card h2 { font-size:20px; overflow-wrap:anywhere; }
+
+  .stats-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+  .stat-card { min-width:0; padding:12px; }
+  .stat-card strong { font-size:23px; }
+  .stat-top { gap:6px; font-size:11px; }
+  .stat-card small { overflow-wrap:anywhere; }
+
+  .menu-tabs { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .meal-tab { min-width:0; padding:10px !important; gap:3px 6px; }
+  .meal-tab span { overflow-wrap:anywhere; }
+  .menu-card-head { padding:15px 14px 10px; gap:8px; }
+  .menu-card-head h3 { font-size:20px; }
+  .meal-photo-wrap { margin:0 12px; }
+  .meal-photo { width:100%; height:180px; object-fit:cover; }
+  .food-list { padding-left:12px; padding-right:12px; }
+  .meal-tracker { margin:0 12px 12px; padding:12px; gap:10px; }
+  .meal-tracker>div:first-child { min-width:0; flex:1 1 100%; }
+  .tracker-actions { width:100%; }
+  .tracker-actions button { flex:1; }
+  .menu-footer { flex-wrap:wrap; padding:12px 14px; }
+  .menu-footer > * { min-width:0; }
+
+  .feature-grid, .complaints-layout, .lower-grid { grid-template-columns:minmax(0,1fr); gap:12px; }
+  .feature-card, .complaint-form { min-width:0; }
+  .complaint-item { min-width:0; gap:8px; padding:11px; }
+  .complaint-content { overflow-wrap:anywhere; }
+  .complaint-vote { flex:0 0 auto; }
+  .rating-row { flex-wrap:wrap; }
+  .rating { width:40px; height:40px; }
+
+  .menu-explore-controls { align-items:stretch; flex-direction:column; }
+  .menu-explore-controls label, .menu-explore-controls input { width:100%; }
+  .weekly-menu-grid, .specials-grid, .contact-grid { grid-template-columns:minmax(0,1fr); }
+  .monthly-detail { overflow-wrap:anywhere; }
+  .mess-head-card { min-width:0; flex-wrap:wrap; gap:10px; padding:12px; }
+  .mess-head-card>div:nth-child(2) { min-width:0; flex:1 1 calc(100% - 65px); overflow-wrap:anywhere; }
+  .mess-head-card .contact-call { margin-left:auto; }
+  .help-shortcuts { align-items:stretch; }
+  .help-shortcuts button { flex:1 1 auto; }
+
+  /* Admin forms and controls must wrap instead of stretching the page. */
+  .admin-topbar { gap:10px; padding:12px 14px; }
+  .admin-topbar .brand { font-size:18px; }
+  .admin-main { padding:20px 12px 36px; }
+  .admin-panel { padding:15px !important; }
+  .admin-form-grid, .special-admin-form { grid-template-columns:minmax(0,1fr); }
+  .special-admin-form label { min-width:0; }
+  .admin-add-row { flex-wrap:wrap; }
+  .admin-add-row input { min-width:0; flex:1 1 100%; }
+  .admin-add-row .submit-button { width:100%; }
+  .admin-btn-row { align-items:stretch; }
+  .admin-btn-row button { flex:1 1 100%; }
+  .admin-dish-row, .admin-special-row { min-width:0; flex-wrap:wrap; }
+  .admin-dish-row > *, .admin-special-row > * { min-width:0; }
+  .dish-actions { flex-wrap:wrap; }
+  .admin-filter { flex-wrap:wrap; }
+  .admin-filter select { flex:1; min-width:0; }
+  .admin-complaint-row { flex-direction:column; gap:10px; }
+  .status-wrap { align-items:flex-start; flex-direction:row; flex-wrap:wrap; }
+  .admin-complaint-photo { max-width:100%; height:auto; }
+  .rating-summary { gap:12px; }
+  .rating-bars { min-width:0; width:100%; }
+  .timing-row { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .timing-row input { min-width:0; }
+  .admin-overview { grid-template-columns:repeat(2,minmax(0,1fr)); }
+
+  input, select, textarea, button { max-width:100%; }
+  img, video, canvas, iframe { max-width:100%; }
+  pre, code { white-space:pre-wrap; overflow-wrap:anywhere; }
+}
+
+@media (max-width: 380px) {
+  .main-content { padding-left:9px; padding-right:9px; }
+  .sidebar { padding-left:8px; padding-right:8px; }
+  .side-link { padding:8px 10px; font-size:12px !important; }
+  .stats-grid, .admin-overview { grid-template-columns:minmax(0,1fr); }
+  .date-pill { display:none; }
+  .section { padding:12px !important; }
+  .menu-tabs { gap:6px; }
+  .meal-tab { padding:8px !important; }
+}
+
+
+/* HallBite visual refresh: lavender light + midnight blue dark */
+:root{--ink:#302b40;--muted:#69627a;--line:#ded8eb;--green:#7965a8;--green-dark:#59457f;--cream:#f4f1fa;--soft:#eae4f5;--shadow:0 2px 12px rgba(52,39,78,.06)}
+body{background:var(--cream);color:var(--ink)}
+.role-screen{background:radial-gradient(900px 500px at 85% -10%,#e2daf2 0,transparent 60%),var(--cream)}
+.brand-mark,.help-card button,.submit-button,.avatar{background:var(--green)}
+.brand-accent,.eyebrow,.text-button,.role-card-action{color:var(--green)}
+.demo-tag{background:var(--soft);color:var(--green-dark)}
+.side-link.active,.help-card,.role-icon{background:var(--soft)}
+.side-link:hover{background:#f0ecf7}
+.topbar{background:rgba(244,241,250,.94)}
+.circle-one{background:#e2daf2}.circle-two{background:#f2e5ed}
+.meal-alert{border-color:#d5c8e8;background:var(--soft)}
+.theme-toggle{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:var(--soft);color:var(--ink);font-weight:700;font-size:12px;white-space:nowrap}
+.admin-top-actions{display:flex;align-items:center;gap:10px}
+.admin-tabs{position:sticky;top:64px;z-index:15;display:flex;gap:8px;overflow-x:auto;padding:10px 2px;margin:8px 0 16px;background:var(--cream);scrollbar-width:thin}
+.admin-tab{flex:0 0 auto;min-height:42px;padding:9px 15px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--muted);font-weight:700;font-size:13px;white-space:nowrap}
+.admin-tab.active{background:var(--green);border-color:var(--green);color:#fff}
+.admin-panel[hidden]{display:none!important}
+.admin-panel{scroll-margin-top:125px}
+.admin-warning{border-color:#e6d5a9}
+@media(max-width:640px){
+ .top-actions{gap:6px}.date-pill{display:none}.theme-toggle{min-height:40px;padding:7px 10px}
+ .admin-topbar{position:sticky;top:0}.admin-top-actions{gap:7px}.admin-tabs{top:58px;margin-left:-12px;margin-right:-12px;padding:9px 12px}
+ .admin-tab{min-height:44px;padding:9px 13px}
+ .admin-main{padding-top:16px}
+ .admin-panel{scroll-margin-top:120px}
+}
+
+body[data-theme="dark"]{--ink:#f2f0f8;--muted:#b9b5c9;--line:#35435b;--green:#b6a4e2;--green-dark:#d4c8f0;--cream:#17243b;--soft:#263650;--shadow:0 2px 14px rgba(0,0,0,.18);background:#17243b;color:#f2f0f8;color-scheme:dark}
+body[data-theme="dark"] .role-screen{background:radial-gradient(900px 500px at 85% -10%,#293b5a 0,transparent 60%),#17243b}
+body[data-theme="dark"] .sidebar,body[data-theme="dark"] .section,body[data-theme="dark"] .stat-card,body[data-theme="dark"] .role-card,body[data-theme="dark"] .admin-panel,body[data-theme="dark"] .admin-topbar,body[data-theme="dark"] .menu-card,body[data-theme="dark"] .monthly-card,body[data-theme="dark"] .feature-card,body[data-theme="dark"] .notice-card,body[data-theme="dark"] .complaint-card,body[data-theme="dark"] .weekday-menu,body[data-theme="dark"] .admin-tab:not(.active){background:#202f49;color:var(--ink);border-color:var(--line)}
+body[data-theme="dark"] .topbar,body[data-theme="dark"] .admin-tabs{background:rgba(23,36,59,.96)}
+body[data-theme="dark"] .date-pill,body[data-theme="dark"] .icon-button,body[data-theme="dark"] .theme-toggle,body[data-theme="dark"] input,body[data-theme="dark"] select,body[data-theme="dark"] textarea,body[data-theme="dark"] .admin-input,body[data-theme="dark"] #newDish{background:#17243b;color:#f2f0f8;border-color:#465674}
+body[data-theme="dark"] .side-link{color:#e9e5f3}
+body[data-theme="dark"] .side-link:hover,body[data-theme="dark"] .side-link.active,body[data-theme="dark"] .help-card,body[data-theme="dark"] .role-icon{background:#2b3b59}
+body[data-theme="dark"] .help-card button,body[data-theme="dark"] .submit-button,body[data-theme="dark"] .admin-tab.active{background:#8d79bd;color:#fff}
+body[data-theme="dark"] .brand,body[data-theme="dark"] .role-brand,body[data-theme="dark"] .mobile-brand,body[data-theme="dark"] .admin-panel h2,body[data-theme="dark"] .admin-panel h3,body[data-theme="dark"] .admin-welcome,body[data-theme="dark"] .role-card-title{color:#f2f0f8!important}
+body[data-theme="dark"] .meal-alert{background:#2b3b59;border-color:#465674;color:#eeeaf7}
+body[data-theme="dark"] .demo-tag{background:#34415d;color:#ded4f4}
+body[data-theme="dark"] .admin-empty,body[data-theme="dark"] .complaint-empty{border-color:#465674;color:#b9b5c9}
+body[data-theme="dark"] .circle-one{background:#33415d}body[data-theme="dark"] .circle-two{background:#493b58}
+body[data-theme="dark"] .role-card-action,body[data-theme="dark"] .eyebrow,body[data-theme="dark"] .text-button{color:#c7b8ed}
+body[data-theme="dark"] .stat-card small,body[data-theme="dark"] .profile small{color:#b9b5c9}
+body[data-theme="dark"] .admin-warning{background:#403b32;border-color:#6d6047;color:#f5e8c9}
+body[data-theme="dark"] .meal-toast{background:#0d1728}

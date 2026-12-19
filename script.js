@@ -95,6 +95,33 @@
   });
   renderStudentSpecials();renderAdminSpecials();
 
+
+  // Theme preference: both light lavender and dark midnight blue are available.
+  function applyTheme(theme){
+    const chosen=theme==='dark'?'dark':'light';
+    document.body.dataset.theme=chosen;
+    try{localStorage.setItem('hallbite-theme',chosen);}catch(e){}
+    document.querySelectorAll('[data-theme-toggle]').forEach(btn=>{
+      const dark=chosen==='dark';
+      btn.innerHTML=dark?'☀ <span>Light</span>':'☾ <span>Dark</span>';
+      btn.setAttribute('aria-label',dark?'Switch to light mode':'Switch to dark mode');
+      btn.title=dark?'Switch to light mode':'Switch to dark mode';
+    });
+    const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=chosen==='dark'?'#17243b':'#f4f1fa';
+  }
+  let savedTheme='light';try{savedTheme=localStorage.getItem('hallbite-theme')||'light';}catch(e){}
+  applyTheme(savedTheme);
+  document.querySelectorAll('[data-theme-toggle]').forEach(btn=>btn.addEventListener('click',()=>applyTheme(document.body.dataset.theme==='dark'?'light':'dark')));
+
+  // Admin sections behave like direct-access tabs instead of one long page.
+  function showAdminPanel(name){
+    document.querySelectorAll('[data-admin-panel]').forEach(panel=>{panel.hidden=panel.dataset.adminPanel!==name;});
+    document.querySelectorAll('[data-admin-tab]').forEach(tab=>{const active=tab.dataset.adminTab===name;tab.classList.toggle('active',active);tab.setAttribute('aria-current',active?'page':'false');});
+    const target=document.querySelector(`[data-admin-panel="${name}"]`);
+    if(target)target.scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  document.querySelectorAll('[data-admin-tab]').forEach(tab=>tab.addEventListener('click',()=>showAdminPanel(tab.dataset.adminTab)));
+
   function chooseRole(role){$('roleScreen').classList.add('hidden');$('studentApp').classList.toggle('hidden',role!=='student');$('adminApp').classList.toggle('hidden',role!=='admin');window.scrollTo(0,0);if(role==='admin')renderAdmin();}
   function backToRoles(){resetAdminLogin();$('studentApp').classList.add('hidden');$('adminApp').classList.add('hidden');$('roleScreen').classList.remove('hidden');window.scrollTo(0,0);}
   function resetAdminLogin(){$('adminBoard').classList.add('hidden');$('adminLogin').classList.remove('hidden');$('adminName').value='';$('adminId').value='';$('adminLoginMessage').textContent='';$('adminWelcome').textContent='';}
@@ -104,19 +131,8 @@
   function enterAdmin(){const name=$('adminName').value.trim(),id=$('adminId').value.trim(),msg=$('adminLoginMessage');
     if(!name){msg.textContent='Please enter your name.';return;}
     if(!/^\d+$/.test(id)){msg.textContent='Verification ID must be numbers only (any number works in this demo).';return;}
-    msg.textContent='';$('adminLogin').classList.add('hidden');$('adminBoard').classList.remove('hidden');$('adminWelcome').textContent=`Welcome, ${name} · Demo ID ${id}`;renderAdmin();window.scrollTo(0,0);}
+    msg.textContent='';$('adminLogin').classList.add('hidden');$('adminBoard').classList.remove('hidden');$('adminWelcome').textContent=`Welcome, ${name} · Demo ID ${id}`;renderAdmin();showAdminPanel('overview');window.scrollTo(0,0);}
   $('adminLoginBtn').addEventListener('click',enterAdmin);[$('adminName'),$('adminId')].forEach(el=>el.addEventListener('keydown',e=>{if(e.key==='Enter')enterAdmin();}));
-
-  let slide=0,autoTimer=null;const hero=$('heroCarousel'),slides=[...document.querySelectorAll('.carousel-slide')],dots=[...document.querySelectorAll('[data-go-slide]')];
-  function showSlide(n){slide=(n+slides.length)%slides.length;slides.forEach((s,i)=>{s.classList.toggle('active',i===slide);s.setAttribute('aria-hidden',i===slide?'false':'true');});dots.forEach((d,i)=>d.classList.toggle('active',i===slide));}
-  function stopAuto(){clearInterval(autoTimer);autoTimer=null;}
-  function startAuto(){stopAuto();if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;autoTimer=setInterval(()=>showSlide(slide+1),6000);}
-  const goSlide=n=>{showSlide(n);startAuto();};
-  $('carouselPrev').addEventListener('click',()=>goSlide(slide-1));$('carouselNext').addEventListener('click',()=>goSlide(slide+1));dots.forEach(d=>d.addEventListener('click',()=>goSlide(Number(d.dataset.goSlide))));
-  hero.addEventListener('mouseenter',stopAuto);hero.addEventListener('mouseleave',startAuto);
-  let touchX=null;hero.addEventListener('touchstart',e=>{touchX=e.touches[0].clientX;},{passive:true});hero.addEventListener('touchend',e=>{if(touchX===null)return;const dx=e.changedTouches[0].clientX-touchX;touchX=null;if(Math.abs(dx)>40)goSlide(slide+(dx<0?1:-1));});
-  showSlide(0);startAuto();
-
   function dishesFor(day,meal){return [...(weeklyMenu[day]?.[meal]||[]),...(commonMenu[meal]||[])];}
   // Dish photos
   const dishImages=[

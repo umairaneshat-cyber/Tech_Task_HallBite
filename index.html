@@ -14,8 +14,7 @@
   <section class="role-screen" id="roleScreen">
     <div class="role-brand"><span class="brand-mark">H</span><span>hall<span class="brand-accent">bite</span></span></div>
     <div class="role-content">
-      <div class="eyebrow"><span class="live-dot"></span>Your Mess, Your Voice, Your Choice!
-</div>
+      <div class="eyebrow"><span class="live-dot"></span> YOUR CAMPUS MESS, SIMPLIFIED</div>
       <h1>Welcome to HallBite.</h1>
       <p class="role-subtitle">First, tell us how you'll be using HallBite.</p>
       <div class="role-cards">
@@ -57,7 +56,7 @@
       <header class="topbar">
         <div class="mobile-brand"><span class="brand-mark">H</span> hall<span class="brand-accent">bite</span></div>
         <div class="breadcrumb">Campus <span>/</span> <strong>Overview</strong></div>
-        <div class="top-actions"><span class="date-pill" id="todayDate"></span><button class="icon-button" aria-label="Notifications">♧<i></i></button></div>
+        <div class="top-actions"><span class="date-pill" id="todayDate"></span><button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to dark mode" title="Switch theme">☾ <span>Dark</span></button><button class="icon-button" aria-label="Notifications">♧<i></i></button></div>
       </header>
 
       <div class="meal-alert" id="mealAlert" role="status" aria-live="polite"><span class="alert-icon">◷</span><span id="mealAlertText">Checking today's meal timings…</span></div>
@@ -70,29 +69,6 @@
         </div>
         <div class="welcome-art" aria-hidden="true"><div class="art-circle circle-one"></div><div class="art-circle circle-two"></div><span>🍜</span><small>made for campus life</small></div>
       </section>
-
-      <section class="hero-carousel" id="heroCarousel" aria-label="About SNVH Mess" aria-roledescription="carousel">
-        <div class="carousel-slide active" data-slide="0">
-          <img class="carousel-img" src="assets/mess-hall-1.jpg" alt="SNVH Mess dining hall">
-          <div class="carousel-shade"></div>
-          <div class="carousel-copy"><h2><svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v6M12 16v6M2 12h6M16 12h6M5 5l4 4M15 15l4 4M19 5l-4 4M9 15l-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>SNVH Mess</h2><p class="carousel-line">Operating for <em>12 Years</em></p><p class="carousel-tag">Good Food • Great Company • A Better Campus Life</p></div>
-        </div>
-        <div class="carousel-slide" data-slide="1">
-          <img class="carousel-img" src="assets/mess-hall-2.jpg" alt="SNVH Mess hall during meal time">
-          <div class="carousel-shade"></div>
-          <div class="carousel-copy"><h2><svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v6M12 16v6M2 12h6M16 12h6M5 5l4 4M15 15l4 4M19 5l-4 4M9 15l-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>Fresh meals, every day</h2><p class="carousel-line">Breakfast to dinner, <em>planned for you</em></p><p class="carousel-tag">Check the menu • Track your meals • Never miss a meal</p></div>
-        </div>
-        <div class="carousel-slide" data-slide="2">
-          <img class="carousel-img" src="assets/mess-hall-3.jpg" alt="Students having meals in the mess">
-          <div class="carousel-shade"></div>
-          <div class="carousel-copy"><h2><svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v6M12 16v6M2 12h6M16 12h6M5 5l4 4M15 15l4 4M19 5l-4 4M9 15l-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>Your voice, your mess</h2><p class="carousel-line">Rate, vote and <em>raise issues</em></p><p class="carousel-tag">Student feedback shapes what is served</p></div>
-        </div>
-        <button type="button" class="carousel-arrow prev" id="carouselPrev" aria-label="Previous slide">‹</button>
-        <button type="button" class="carousel-arrow next" id="carouselNext" aria-label="Next slide">›</button>
-        <div id="carouselDots" class="carousel-dots"><button class="active" data-go-slide="0" aria-label="Slide 1"></button><button data-go-slide="1" aria-label="Slide 2"></button><button data-go-slide="2" aria-label="Slide 3"></button></div>
-      </section>
-
-
       <section class="section specials-section" id="hallbiteSpecials">
         <div class="section-heading"><div><div class="eyebrow">A LITTLE EXTRA TO CELEBRATE</div><h2>HallBite Specials ✨</h2><p>Festive treats and occasional surprises from your mess.</p></div><span class="demo-tag">LIMITED EDITION</span></div>
         <div id="studentSpecials" class="specials-grid"></div>
@@ -182,7 +158,7 @@
   </div>
 
   <section class="admin-screen hidden" id="adminApp">
-    <header class="admin-topbar"><a class="brand" href="#"><span class="brand-mark">H</span><span>hall<span class="brand-accent">bite</span></span></a><button class="switch-role" id="switchRoleAdmin">← Switch role</button></header>
+    <header class="admin-topbar"><a class="brand" href="#"><span class="brand-mark">H</span><span>hall<span class="brand-accent">bite</span></span></a><div class="admin-top-actions"><button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to dark mode">☾ <span>Dark</span></button><button class="switch-role" id="switchRoleAdmin">← Switch role</button></div></header>
     <main class="admin-main">
       <div class="eyebrow">MESS MANAGEMENT</div><h1>Admin workspace</h1>
       <p class="admin-intro">Welcome! This is your starting point for managing a campus mess.</p>
@@ -195,14 +171,24 @@
         </section>
         <div id="adminBoard" class="hidden">
         <div class="admin-welcome" id="adminWelcome"></div>
-        <section class="admin-panel"><span class="eyebrow">OVERVIEW</span><h2>Mess at a glance</h2><div id="adminOverview" class="admin-overview"></div></section>
+        <nav class="admin-tabs" aria-label="Admin sections">
+          <button type="button" class="admin-tab active" data-admin-tab="overview">Overview</button>
+          <button type="button" class="admin-tab" data-admin-tab="menu">Menu</button>
+          <button type="button" class="admin-tab" data-admin-tab="specials">Specials</button>
+          <button type="button" class="admin-tab" data-admin-tab="complaints">Complaints</button>
+          <button type="button" class="admin-tab" data-admin-tab="ratings">Ratings</button>
+          <button type="button" class="admin-tab" data-admin-tab="polls">Polls</button>
+          <button type="button" class="admin-tab" data-admin-tab="notices">Notices</button>
+          <button type="button" class="admin-tab" data-admin-tab="timings">Timings</button>
+        </nav>
+        <section class="admin-panel" data-admin-panel="overview"><span class="eyebrow">OVERVIEW</span><h2>Mess at a glance</h2><div id="adminOverview" class="admin-overview"></div></section>
         <div class="admin-manager">
-<section class="admin-panel timing-panel"><span class="eyebrow">SERVICE HOURS</span><h2>Manage meal timings</h2><p>Changes update the student meal cards and closing alerts in this browser demo.</p><div id="adminTimingFields" class="timing-fields"></div><div class="admin-btn-row"><button class="submit-button" id="saveTimings">Save meal timings →</button><button type="button" class="ghost-button" id="resetTimings">Restore defaults</button></div><p id="timingMessage" class="feedback-message"></p></section>
-<section class="admin-panel"><span class="eyebrow">MENU CONTROL</span><h2>Manage weekly & monthly menu</h2><p>Choose a weekday and meal, then add or remove dishes.</p>
+<section class="admin-panel timing-panel" data-admin-panel="timings" hidden><span class="eyebrow">SERVICE HOURS</span><h2>Manage meal timings</h2><p>Changes update the student meal cards and closing alerts in this browser demo.</p><div id="adminTimingFields" class="timing-fields"></div><div class="admin-btn-row"><button class="submit-button" id="saveTimings">Save meal timings →</button><button type="button" class="ghost-button" id="resetTimings">Restore defaults</button></div><p id="timingMessage" class="feedback-message"></p></section>
+<section class="admin-panel" data-admin-panel="menu" hidden><span class="eyebrow">MENU CONTROL</span><h2>Manage weekly & monthly menu</h2><p>Choose a weekday and meal, then add or remove dishes.</p>
 <div class="admin-form-grid"><label>Day<select id="adminDay"></select></label><label>Meal<select id="adminMeal"><option value="breakfast">Breakfast</option><option value="lunch">Lunch</option><option value="snacks">Snacks</option><option value="dinner">Dinner</option></select></label></div>
 <div id="adminDishList"></div><div class="admin-add-row"><input id="newDish" placeholder="Enter a dish"><button class="submit-button" id="addDish">+ Add</button></div><div class="admin-btn-row"><button class="submit-button" id="saveMenu">Publish menu updates →</button><button type="button" class="ghost-button" id="discardMenu">Discard changes</button><button type="button" class="ghost-button" id="resetMenu">Reset to original</button></div><p id="adminMenuMessage" class="feedback-message"></p></section>
 
-<section class="admin-panel" id="manageSpecials"><span class="eyebrow">FESTIVE & SEASONAL</span><h2>Manage HallBite Specials ✨</h2><p>Create special meal cards for New Year, Eid, Holi and other occasions. Students will see published specials on their dashboard.</p>
+<section class="admin-panel" id="manageSpecials" data-admin-panel="specials" hidden><span class="eyebrow">FESTIVE & SEASONAL</span><h2>Manage HallBite Specials ✨</h2><p>Create special meal cards for New Year, Eid, Holi and other occasions. Students will see published specials on their dashboard.</p>
 <div class="special-admin-form">
 <label>Special title<input id="specialAdminTitle" placeholder="e.g. New Year Special"></label>
 <label>Food item<input id="specialAdminDish" placeholder="e.g. Hyderabadi Veg Dum Biryani"></label>
@@ -213,10 +199,10 @@
 <div class="admin-btn-row"><button type="button" class="submit-button" id="addSpecialBtn">+ Publish special</button></div><p id="specialAdminMessage" class="feedback-message" aria-live="polite"></p>
 <h3 class="special-admin-subtitle">Published specials</h3><div id="adminSpecialsList"></div>
 </section>
-<section class="admin-panel"><span class="eyebrow">STUDENT VOICE</span><h2>Complaints</h2><div class="admin-filter"><label for="adminComplaintFilter">Show</label><select id="adminComplaintFilter"><option>All</option><option>Open</option><option>Under review</option><option>Resolved</option></select></div><div id="adminComplaints"></div></section>
-<section class="admin-panel"><span class="eyebrow">MEAL REVIEWS</span><h2>Student meal ratings</h2><div id="adminRatingSummary"></div><div id="adminFeedback"></div></section>
-<section class="admin-panel"><span class="eyebrow">CAMPUS POLL</span><h2>Poll results</h2><p class="admin-poll-q">What should be served this Friday?</p><div id="adminPollResults"></div></section>
-        <section class="admin-panel"><span class="eyebrow">ANNOUNCEMENTS</span><h2>Publish a notice</h2><input id="noticeTitle" class="admin-input" placeholder="Notice title"><textarea id="noticeBody" placeholder="Write an update for students"></textarea><button class="submit-button" id="publishNotice">Publish notice →</button><p id="noticeMessage" class="feedback-message" aria-live="polite"></p><div id="adminNotices"></div></section></div></div>
+<section class="admin-panel" data-admin-panel="complaints" hidden><span class="eyebrow">STUDENT VOICE</span><h2>Complaints</h2><div class="admin-filter"><label for="adminComplaintFilter">Show</label><select id="adminComplaintFilter"><option>All</option><option>Open</option><option>Under review</option><option>Resolved</option></select></div><div id="adminComplaints"></div></section>
+<section class="admin-panel" data-admin-panel="ratings" hidden><span class="eyebrow">MEAL REVIEWS</span><h2>Student meal ratings</h2><div id="adminRatingSummary"></div><div id="adminFeedback"></div></section>
+<section class="admin-panel" data-admin-panel="polls" hidden><span class="eyebrow">CAMPUS POLL</span><h2>Poll results</h2><p class="admin-poll-q">What should be served this Friday?</p><div id="adminPollResults"></div></section>
+        <section class="admin-panel" data-admin-panel="notices" hidden><span class="eyebrow">ANNOUNCEMENTS</span><h2>Publish a notice</h2><input id="noticeTitle" class="admin-input" placeholder="Notice title"><textarea id="noticeBody" placeholder="Write an update for students"></textarea><button class="submit-button" id="publishNotice">Publish notice →</button><p id="noticeMessage" class="feedback-message" aria-live="polite"></p><div id="adminNotices"></div></section></div></div>
       <button class="back-student" id="switchRoleAdminBottom">← Back to role selection</button>
     </main>
   </section>
