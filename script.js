@@ -96,23 +96,6 @@
   renderStudentSpecials();renderAdminSpecials();
 
 
-  // Theme preference: both light lavender and dark midnight blue are available.
-  function applyTheme(theme){
-    const chosen=theme==='dark'?'dark':'light';
-    document.body.dataset.theme=chosen;
-    try{localStorage.setItem('hallbite-theme',chosen);}catch(e){}
-    document.querySelectorAll('[data-theme-toggle]').forEach(btn=>{
-      const dark=chosen==='dark';
-      btn.innerHTML=dark?'☀ <span>Light</span>':'☾ <span>Dark</span>';
-      btn.setAttribute('aria-label',dark?'Switch to light mode':'Switch to dark mode');
-      btn.title=dark?'Switch to light mode':'Switch to dark mode';
-    });
-    const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=chosen==='dark'?'#17243b':'#f4f1fa';
-  }
-  let savedTheme='light';try{savedTheme=localStorage.getItem('hallbite-theme')||'light';}catch(e){}
-  applyTheme(savedTheme);
-  document.querySelectorAll('[data-theme-toggle]').forEach(btn=>btn.addEventListener('click',()=>applyTheme(document.body.dataset.theme==='dark'?'light':'dark')));
-
   // Admin sections behave like direct-access tabs instead of one long page.
   function showAdminPanel(name){
     document.querySelectorAll('[data-admin-panel]').forEach(panel=>{panel.hidden=panel.dataset.adminPanel!==name;});
