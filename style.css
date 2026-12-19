@@ -379,10 +379,9 @@ body .carousel-copy em{color:#b9ea8c !important;}
 }
 
 
-/* ---------- Four required student tabs ---------- */
-.tab-panel{display:none;animation:tabFade .24s ease both}
-.tab-panel.active{display:block}
-@keyframes tabFade{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+/* ---------- Monthly Menu as its own tab ---------- */
+#studentApp:not([data-view="monthly"]) #monthly{display:none}
+#studentApp[data-view="monthly"] .main-content>*:not(.topbar):not(#monthly):not(footer){display:none}
 .back-link{display:inline-flex;align-items:center;gap:6px;margin-bottom:14px;padding:8px 14px;border:1px solid #9eafa0;border-radius:999px;background:#fff;color:var(--green);font-weight:700;font-size:13px}
 .back-link:hover{background:var(--soft)}
 .menu-footer{flex-wrap:wrap;align-items:center}
@@ -395,64 +394,25 @@ body .carousel-copy em{color:#b9ea8c !important;}
 .weekday-menu .day-body{padding:0 14px 12px}
 .today-badge{padding:2px 9px;border-radius:99px;background:var(--green);color:#fff !important;font:700 10px "DM Sans",sans-serif;font-style:normal}
 
-/* HallBite task-list tabs and home specials */
-.specials-section{margin:24px 0 28px}
-.home-special-card{display:grid;grid-template-columns:minmax(220px, .9fr) 1.1fr;overflow:hidden;border:1px solid var(--line);border-radius:16px;background:#fff;box-shadow:var(--shadow)}
-.home-special-card img{width:100%;height:220px;object-fit:cover}
-.home-special-card>div{padding:22px;align-self:center}
-.special-pill{display:inline-block;padding:5px 10px;border-radius:99px;background:#fff0d9;color:#8a5316;font-size:10px;font-weight:800;letter-spacing:.1em}
-.home-special-card h3{margin:12px 0 8px;font-size:22px;color:var(--green-dark)}
-.home-special-card p{margin-bottom:12px;color:var(--muted);line-height:1.6}
-.home-special-card strong{font-size:12px;color:var(--green)}
-.popular-dishes{margin:10px 0 22px}
-.popular-dish-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px}
-.popular-dish-grid article{display:flex;align-items:center;gap:13px;padding:17px;border:1px solid var(--line);border-radius:13px;background:#fff}
-.popular-dish-grid article>span{display:grid;place-items:center;width:45px;height:45px;border-radius:12px;background:var(--soft);font-size:24px;flex:none}
-.popular-dish-grid h3{font-size:14px;margin-bottom:4px}
-.popular-dish-grid p{font-size:12px;color:var(--muted)}
-.food-rating-grid,.community-poll-grid{grid-template-columns:minmax(0,1fr)}
-.tab-panel .section{scroll-margin-top:80px}
-@media(max-width:900px){.app-shell{grid-template-columns:1fr}.sidebar{position:sticky;top:0;z-index:30;height:auto;flex-direction:row;align-items:center;overflow-x:auto;padding:10px 12px;border-right:0;border-bottom:1px solid var(--line);gap:7px}.sidebar .brand,.side-label,.sidebar-bottom{display:none}.side-link{width:auto;flex:none;white-space:nowrap;padding:9px 12px;border:1px solid var(--line);font-size:12px}.main-content{padding:0 16px 26px}.popular-dish-grid{grid-template-columns:1fr 1fr}}
-@media(max-width:560px){.home-special-card{grid-template-columns:1fr}.home-special-card img{height:185px}.home-special-card>div{padding:17px}.home-special-card h3{font-size:19px}.popular-dish-grid{grid-template-columns:1fr}.breadcrumb{font-size:11px}.topbar{gap:8px}.date-pill{font-size:10px;padding:6px 9px}.food-rating-grid .feature-card{padding:17px}}
 
-.home-quick-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:0 0 26px}
-.home-quick-grid button{display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:16px;border:1px solid var(--line);border-radius:13px;background:#fff;text-align:left;transition:transform .18s,border-color .18s,box-shadow .18s}
-.home-quick-grid button:hover{transform:translateY(-2px);border-color:#8eaf91;box-shadow:var(--shadow)}
-.home-quick-grid button>span{font-size:20px;color:var(--green)}
-.home-quick-grid strong{font-size:13px}.home-quick-grid small{font-size:11px;color:var(--muted)}
-@media(max-width:560px){.home-quick-grid{grid-template-columns:1fr}.home-quick-grid button{display:grid;grid-template-columns:30px 1fr;align-items:center}.home-quick-grid button>span{grid-row:span 2}}
-
-.home-highlights{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:0 0 28px}
-.home-highlight-card{padding:18px;border:1px solid var(--line);border-radius:14px;background:#fff}
-.home-highlight-card h3{font-size:17px;margin:8px 0 6px}.home-highlight-card p{font-size:12px;color:var(--muted);margin-bottom:12px}
-.home-highlight-card button{border:0;background:none;padding:0;color:var(--green);font-weight:700;font-size:12px}
-@media(max-width:560px){.home-highlights{grid-template-columns:1fr}}
-
-/* Admin refinements: compact occasional timing controls, weekly menu import,
-   seasonal specials and a simple last-seven-days dish ranking. */
-.timing-compact{padding:0!important;overflow:hidden}
-.timing-compact summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 20px;cursor:pointer}
-.timing-compact summary::-webkit-details-marker{display:none}
-.timing-compact summary>span:first-child{display:grid;gap:3px}
-.timing-compact summary strong{font-size:15px;color:var(--ink)}
-.timing-compact summary small{font-size:12px;color:var(--muted)}
-.details-chevron{font-size:22px;color:var(--green);font-weight:700}
-.timing-compact[open] .details-chevron{transform:rotate(45deg)}
-.timing-details{padding:0 20px 18px;border-top:1px solid var(--line)}
-.timing-details>p{margin-top:12px}
-.bulk-menu-upload{margin:18px 0;padding:16px;border:1px dashed #aab9aa;border-radius:12px;background:#f7faf6;display:grid;gap:9px}
-.bulk-menu-upload h3{margin:0;font-size:16px}
-.bulk-menu-upload p,.bulk-menu-upload small{margin:0;color:var(--muted);font-size:12px}
-.bulk-menu-upload input[type=file]{max-width:100%;padding:9px;background:#fff;border:1px solid var(--line);border-radius:8px}
-.special-admin-label{display:block;font-size:12px;font-weight:700;margin:10px 0}
-.special-admin-label textarea{display:block;width:100%;margin-top:6px;min-height:76px;padding:12px;border:1px solid var(--line);border-radius:9px}
-.special-admin-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.student-specials-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
-.weekly-dish-chart{display:grid;gap:15px;margin-top:18px}
-.weekly-chart-row{display:grid;gap:6px}
-.weekly-chart-label{display:flex;justify-content:space-between;gap:12px;align-items:baseline;font-size:13px}
-.weekly-chart-label strong{color:var(--ink)}
-.weekly-chart-label span{color:var(--muted);font-size:12px;white-space:nowrap}
-.weekly-chart-track{height:12px;border-radius:20px;background:#edf1eb;overflow:hidden}
-.weekly-chart-track span{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#7eaa78,#285b3d)}
-@media(max-width:600px){.weekly-chart-label{align-items:flex-start;flex-direction:column;gap:2px}.special-admin-row{align-items:flex-start}.bulk-menu-upload{padding:12px}}
+/* ---------- HallBite festive specials ---------- */
+.specials-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:16px;margin-top:16px}
+.special-card{overflow:hidden;border:1px solid #d9dfd4;border-radius:15px;background:#fff;box-shadow:0 5px 16px rgba(20,45,28,.07)}
+.special-card-image{height:185px;position:relative;background:#e9eee7}
+.special-card-image img{width:100%;height:100%;object-fit:cover;display:block}
+.special-card-badge{position:absolute;top:12px;left:12px;padding:7px 11px;border-radius:999px;background:#245b35;color:#fff;font-size:10px;font-weight:800;letter-spacing:.06em}
+.special-card-body{padding:16px}
+.special-card-body h3{margin:0 0 7px;font-size:18px;color:#17231b}
+.special-card-body p{margin:0;color:#435247;font-size:13px;line-height:1.55}
+.special-card-date{display:block;margin-top:13px;padding-top:11px;border-top:1px solid #e2e8df;color:#245b35;font-size:11px;font-weight:800;letter-spacing:.04em}
+.special-empty{padding:20px;border:1px dashed #9eafa0;border-radius:12px;color:#435247;background:#f8faf6}
+.special-admin-form{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.special-admin-form label{display:grid;gap:6px;font-size:12px;font-weight:700}
+.special-admin-form label:nth-child(3),.special-admin-form label:nth-child(5){grid-column:1/-1}
+.special-admin-form input,.special-admin-form textarea{width:100%;padding:11px;border:1px solid #9eafa0;border-radius:9px;font:14px "DM Sans",sans-serif}
+.special-admin-form textarea{min-height:76px;resize:vertical}
+.special-admin-subtitle{margin-top:22px;font-size:16px}
+.admin-special-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid #e2e8df}
+.admin-special-row small{display:block;color:#435247;margin-top:3px}
+.admin-special-row button{padding:8px 12px;border:1px solid #d9a18f;border-radius:8px;background:#fff0eb;color:#a03a2a;cursor:pointer}
+@media(max-width:560px){.special-admin-form{grid-template-columns:1fr}.special-admin-form label:nth-child(3),.special-admin-form label:nth-child(5){grid-column:auto}.special-card-image{height:170px}}
