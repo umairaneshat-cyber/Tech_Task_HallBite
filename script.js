@@ -82,15 +82,6 @@
     msg.textContent='';$('adminLogin').classList.add('hidden');$('adminBoard').classList.remove('hidden');$('adminWelcome').textContent=`Welcome, ${name} · Demo ID ${id}`;renderAdmin();window.scrollTo(0,0);}
   $('adminLoginBtn').addEventListener('click',enterAdmin);[$('adminName'),$('adminId')].forEach(el=>el.addEventListener('keydown',e=>{if(e.key==='Enter')enterAdmin();}));
 
-  let slide=0,autoTimer=null;const hero=$('heroCarousel'),slides=[...document.querySelectorAll('.carousel-slide')],dots=[...document.querySelectorAll('[data-go-slide]')];
-  function showSlide(n){slide=(n+slides.length)%slides.length;slides.forEach((s,i)=>{s.classList.toggle('active',i===slide);s.setAttribute('aria-hidden',i===slide?'false':'true');});dots.forEach((d,i)=>d.classList.toggle('active',i===slide));}
-  function stopAuto(){clearInterval(autoTimer);autoTimer=null;}
-  function startAuto(){stopAuto();if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;autoTimer=setInterval(()=>showSlide(slide+1),6000);}
-  const goSlide=n=>{showSlide(n);startAuto();};
-  $('carouselPrev').addEventListener('click',()=>goSlide(slide-1));$('carouselNext').addEventListener('click',()=>goSlide(slide+1));dots.forEach(d=>d.addEventListener('click',()=>goSlide(Number(d.dataset.goSlide))));
-  hero.addEventListener('mouseenter',stopAuto);hero.addEventListener('mouseleave',startAuto);
-  let touchX=null;hero.addEventListener('touchstart',e=>{touchX=e.touches[0].clientX;},{passive:true});hero.addEventListener('touchend',e=>{if(touchX===null)return;const dx=e.changedTouches[0].clientX-touchX;touchX=null;if(Math.abs(dx)>40)goSlide(slide+(dx<0?1:-1));});
-  showSlide(0);startAuto();
 
   function dishesFor(day,meal){return [...(weeklyMenu[day]?.[meal]||[]),...(commonMenu[meal]||[])];}
   // Dish photos
@@ -126,19 +117,30 @@
   function renderWeeklyMenu(){const grid=$('weeklyMenuGrid'),today=new Date().toLocaleDateString('en-US',{weekday:'long'});grid.innerHTML=days.map(day=>`<details class="weekday-menu"${day===today?' open':''}><summary><span>${day}</span>${day===today?'<em class="today-badge">Today</em>':''}</summary><div class="day-body">${meals.map(m=>`<div><b>${mealNames[m]}</b><p>${dishesFor(day,m).map(safe).join('; ')}</p></div>`).join('')}</div></details>`).join('');}
   $('menuDatePicker').value=new Date().toLocaleDateString('en-CA');function showDateMenu(dateValue){if(!dateValue)return;const d=new Date(`${dateValue}T12:00:00`),day=d.toLocaleDateString('en-US',{weekday:'long'});$('monthlyDetail').innerHTML=`<strong>${d.toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'})} · ${day}</strong>`+meals.map(m=>`<span><b>${mealNames[m]}:</b> ${dishesFor(day,m).map(safe).join('; ')}</span>`).join('');}
   $('menuDatePicker').addEventListener('change',e=>showDateMenu(e.target.value));$('showWeeklyMenu').addEventListener('click',()=>{$('weeklyMenuGrid').scrollIntoView({behavior:'smooth',block:'center'});});renderWeeklyMenu();showDateMenu($('menuDatePicker').value);
-  // Student navigation: "Monthly Menu" is its own tab; every other link returns to the overview page
+  // Four required student tabs with contextual shortcuts.
   const studentApp=$('studentApp');
-  function setView(v){studentApp.dataset.view=v;const bc=document.querySelector('.breadcrumb strong');if(bc)bc.textContent=v==='monthly'?'Monthly menu':'Overview';}
-  document.querySelectorAll('[data-scroll],[data-view]').forEach(b=>b.addEventListener('click',()=>{
-    const view=b.dataset.view||'overview',target=b.dataset.scroll;setView(view);
-    document.querySelectorAll('.side-link').forEach(x=>x.classList.remove('active'));
-    const link=view==='monthly'?document.querySelector('.side-link[data-view="monthly"]'):(b.classList.contains('side-link')?b:document.querySelector(`.side-link[data-scroll="${target}"]`));link?.classList.add('active');
-    setTimeout(()=>{if(view==='monthly')window.scrollTo({top:0,behavior:'smooth'});else if(target)$(target)?.scrollIntoView({behavior:'smooth',block:'start'});},0);
+  const tabNames={home:'Home',menu:'Mess Menu',food:'Food-O-Meter',community:'Community & Feedback'};
+  const targetTabs={overview:'home',menu:'menu',monthly:'menu',rateMeal:'food',poll:'community',complaints:'community',notices:'community',messHead:'community'};
+  function setTab(tab){
+    if(!tabNames[tab])tab='home';
+    studentApp.dataset.view=tab;
+    document.querySelectorAll('.tab-panel').forEach(panel=>panel.classList.toggle('active',panel.dataset.panel===tab));
+    document.querySelectorAll('.side-link[data-tab]').forEach(link=>link.classList.toggle('active',link.dataset.tab===tab));
+    const bc=document.querySelector('.breadcrumb strong');if(bc)bc.textContent=tabNames[tab];
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  document.querySelectorAll('[data-tab]').forEach(button=>button.addEventListener('click',()=>setTab(button.dataset.tab)));
+  document.querySelectorAll('[data-scroll],[data-view]').forEach(button=>button.addEventListener('click',()=>{
+    const target=button.dataset.scroll;
+    const tab=button.dataset.tab || (button.dataset.view==='monthly'?'menu':button.dataset.view==='overview'?'home':targetTabs[target]) || 'home';
+    setTab(tab);
+    if(target)setTimeout(()=>$(target)?.scrollIntoView({behavior:'smooth',block:'start'}),180);
+    else if(button.dataset.view==='monthly')setTimeout(()=>$('monthly')?.scrollIntoView({behavior:'smooth',block:'start'}),180);
   }));
 
   // Meal ratings
   document.querySelectorAll('[data-meal-rating]').forEach(b=>b.addEventListener('click',()=>{mealStars=Number(b.dataset.mealRating);document.querySelectorAll('[data-meal-rating]').forEach(s=>s.classList.toggle('selected',Number(s.dataset.mealRating)<=mealStars));}));
-  $('submitMealRating').addEventListener('click',()=>{const review=$('mealReview').value.trim();if(!mealStars){$('mealRatingMessage').textContent='Please choose a star rating.';return;}const entries=read(FEEDBACK_KEY,[]);entries.unshift({type:'Meal rating',meal:$('ratedMeal').value,rating:mealStars,review:review||'No comment',date:new Date().toLocaleString()});write(FEEDBACK_KEY,entries);$('mealRatingMessage').textContent='Thanks! Rating saved in this browser demo.';renderStats();$('mealReview').value='';mealStars=0;document.querySelectorAll('[data-meal-rating]').forEach(s=>s.classList.remove('selected'));});
+  $('submitMealRating').addEventListener('click',()=>{const review=$('mealReview').value.trim();if(!mealStars){$('mealRatingMessage').textContent='Please choose a star rating.';return;}const entries=read(FEEDBACK_KEY,[]);entries.unshift({type:'Meal rating',meal:$('ratedMeal').value,dish:$('ratedDish').value.trim()||$('ratedMeal').value,rating:mealStars,review:review||'No comment',date:new Date().toLocaleString(),timestamp:new Date().toISOString()});write(FEEDBACK_KEY,entries);$('mealRatingMessage').textContent='Thanks! Rating saved in this browser demo.';renderStats();$('mealReview').value='';mealStars=0;document.querySelectorAll('[data-meal-rating]').forEach(s=>s.classList.remove('selected'));});
 
   function renderPollResults(){const votes=read(POLL_KEY,{'Jeera rice':0,'Lemon rice':0}),total=votes['Jeera rice']+votes['Lemon rice'];$('pollResults').classList.remove('hidden');$('pollResults').innerHTML=['Jeera rice','Lemon rice'].map(o=>{const pct=total?Math.round(votes[o]/total*100):0;return `<div class="poll-result-row"><div class="poll-result-label"><span>${o}</span><strong>${pct}% · ${votes[o]} votes</strong></div><div class="poll-bar"><span style="width:${pct}%"></span></div></div>`;}).join('');}
   $('votePoll').addEventListener('click',()=>{const choice=document.querySelector('input[name="ricePoll"]:checked');if(!choice){$('pollMessage').textContent='Choose an option first.';return;}if(localStorage.getItem(VOTED_KEY)){$('pollMessage').textContent='You have already voted on this browser.';renderPollResults();return;}const votes=read(POLL_KEY,{'Jeera rice':0,'Lemon rice':0});votes[choice.value]=(votes[choice.value]||0)+1;write(POLL_KEY,votes);localStorage.setItem(VOTED_KEY,'yes');$('pollMessage').textContent='Your vote has been counted on this device.';renderPollResults();});
@@ -175,12 +177,39 @@
   $('resetMenu').addEventListener('click',()=>{draft={week:clone(originalWeek),common:clone(common)};editing=-1;renderDishEditor();markDirty();});
   renderDishEditor();
 
+  // Import a full weekly menu from JSON or CSV (day,meal,dish).
+  $('uploadWeeklyMenu').addEventListener('click',async()=>{
+    const file=$('weeklyMenuFile').files[0],msg=$('bulkMenuMessage');
+    if(!file){msg.textContent='Choose a JSON or CSV menu file first.';return;}
+    try{
+      const raw=await file.text(); let imported={};
+      if(file.name.toLowerCase().endsWith('.json')) imported=JSON.parse(raw);
+      else {
+        const rows=raw.split(/\r?\n/).filter(Boolean).slice(1);
+        for(const row of rows){const [day,meal,...dishParts]=row.split(',');const dish=dishParts.join(',').trim();const d=(day||'').trim(),m=(meal||'').trim().toLowerCase();
+          if(!days.includes(d)||!meals.includes(m)||!dish)continue;
+          imported[d]??={};imported[d][m]??=[];imported[d][m].push(dish);
+        }
+      }
+      const next={};
+      for(const day of days){if(!imported[day])throw new Error(`Missing ${day} in the uploaded menu.`);next[day]={};for(const meal of meals){const list=imported[day][meal];if(!Array.isArray(list)||!list.length)throw new Error(`Add at least one ${meal} dish for ${day}.`);next[day][meal]=list.map(x=>String(x).trim()).filter(Boolean);}}
+      draft.week=next;editing=-1;renderDishEditor();markDirty();msg.textContent='Weekly menu imported into the editor. Press “Publish menu updates” to make it live.';
+    }catch(err){msg.textContent=err.message||'Could not read this menu file. Check the JSON/CSV format.';msg.classList.add('is-warn');}
+  });
 
   // Meal timing admin controls
   function renderTimingFields(){$('adminTimingFields').innerHTML=meals.map(m=>`<div class="timing-row"><strong>${mealNames[m]}</strong><label>Opens<input type="time" id="${m}Start" value="${timings[m].start}"></label><label>Closes<input type="time" id="${m}End" value="${timings[m].end}"></label></div>`).join('');}
   renderTimingFields();$('saveTimings').addEventListener('click',()=>{for(const m of meals){const start=$(`${m}Start`).value,end=$(`${m}End`).value;if(!start||!end||timeMinutes(end)<=timeMinutes(start)){$('timingMessage').textContent=`Check ${mealNames[m]} timing: closing must be after opening.`;return;}timings[m]={start,end};}write(TIMING_KEY,timings);$('timingMessage').textContent='Meal timings updated in this browser.';renderMeal(currentMeal);updateMealClock();});
 
   $('resetTimings').addEventListener('click',()=>{timings=clone(defaultTimings);renderTimingFields();$('timingMessage').textContent='Default timings restored in the form. Press “Save meal timings” to apply.';});
+
+  // Specials: admin-managed cards rendered on the student Home tab.
+  const SPECIAL_KEY='hallbite-specials-v1';
+  const starterSpecials=[{id:'new-year-2027',title:'New Year Special',dish:'Hyderabadi Veg Dum Biryani',description:'Aromatic basmati rice layered with vegetables, mint and traditional spices.',date:'2027-01-01',image:'https://images.unsplash.com/photo-1563379091339-03246963d96c?auto=format&fit=crop&w=1000&q=85'}];
+  function renderSpecials(){const list=read(SPECIAL_KEY,starterSpecials);$('studentSpecials').innerHTML=list.length?list.map(x=>`<article class="home-special-card"><img src="${safe(x.image)}" alt="${safe(x.dish)}"><div><span class="special-pill">${safe(x.title)}</span><h3>${safe(x.dish)}</h3><p>${safe(x.description)}</p><strong>${x.date?new Date(x.date+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}):'Special menu'}</strong></div></article>`).join(''):'<p class="admin-empty">No specials announced right now.</p>';
+    $('adminSpecialList').innerHTML=list.length?list.map(x=>`<div class="admin-review-row special-admin-row"><div><strong>${safe(x.title)}</strong><div>${safe(x.dish)} · ${safe(x.date||'No date')}</div></div><button type="button" class="mini-danger" data-delete-special="${safe(x.id)}">Delete</button></div>`).join(''):'<p class="admin-empty">No specials added yet.</p>';
+    $('adminSpecialList').querySelectorAll('[data-delete-special]').forEach(b=>b.addEventListener('click',()=>{write(SPECIAL_KEY,read(SPECIAL_KEY,starterSpecials).filter(x=>String(x.id)!==b.dataset.deleteSpecial));renderSpecials();renderAdmin();}));}
+  $('addAdminSpecial').addEventListener('click',()=>{const title=$('specialAdminTitle').value.trim(),dish=$('specialAdminDish').value.trim(),description=$('specialAdminDescription').value.trim(),date=$('specialAdminDate').value,image=$('specialAdminImage').value.trim();const msg=$('specialAdminMessage');if(!title||!dish||!description||!date||!image){msg.textContent='Complete all fields before adding a special.';return;}const list=read(SPECIAL_KEY,starterSpecials);list.unshift({id:Date.now(),title,dish,description,date,image});write(SPECIAL_KEY,list);['specialAdminTitle','specialAdminDish','specialAdminDescription','specialAdminDate','specialAdminImage'].forEach(id=>$(id).value='');msg.textContent='Special added to the student Home tab.';renderSpecials();});renderSpecials();
 
   // Notices: admin publishes, student panel renders the same local data
   function renderNotices(){const notices=read(NOTICE_KEY,[]);$('studentNotices').innerHTML=notices.length?notices.map(n=>`<article class="notice-card"><div class="notice-symbol mint">✦</div><div><div class="notice-meta">MESS UPDATE <span>·</span> ${safe(n.date)}</div><h3>${safe(n.title)}</h3><p>${safe(n.body)}</p></div></article>`).join(''):'<p class="admin-empty">No new notices right now.</p>';
@@ -214,6 +243,10 @@
     $('adminFeedback').innerHTML=feedback.length?feedback.slice(0,25).map(f=>`<div class="admin-review-row"><strong>${starText(f.rating)} · ${safe(f.type||'Feedback')} · ${safe(f.date)}</strong><div>${f.meal?safe(f.meal)+' — ':''}${safe(f.review)}</div></div>`).join(''):'<p class="admin-empty">No meal ratings submitted on this browser yet.</p>';
     // Poll
     $('adminPollResults').innerHTML=['Jeera rice','Lemon rice'].map(o=>`<div class="admin-poll-line"><span>${o}</span><b>${poll[o]} vote${poll[o]===1?'':'s'} · ${total?Math.round(poll[o]/total*100):0}%</b></div><div class="admin-poll-bar"><span style="width:${total?poll[o]/total*100:0}%"></span></div>`).join('')+`<p>${total} total vote${total===1?'':'s'} on this device</p>`;
+    const cutoff=Date.now()-7*24*60*60*1000,byDish={};
+    feedback.forEach(f=>{const ts=f.timestamp?Date.parse(f.timestamp):NaN;if(!Number.isFinite(ts)||ts<cutoff)return;const dish=(f.dish||f.meal||'Unspecified dish').trim();(byDish[dish]??=[]).push(Number(f.rating));});
+    const ranked=Object.entries(byDish).map(([dish,ratings])=>({dish,avg:ratings.reduce((a,b)=>a+b,0)/ratings.length,count:ratings.length})).sort((a,b)=>b.avg-a.avg).slice(0,6);
+    $('weeklyDishChart').innerHTML=ranked.length?ranked.map(x=>`<div class="weekly-chart-row"><div class="weekly-chart-label"><strong>${safe(x.dish)}</strong><span>${x.avg.toFixed(1)} / 5 · ${x.count} rating${x.count===1?'':'s'}</span></div><div class="weekly-chart-track"><span style="width:${x.avg/5*100}%"></span></div></div>`).join(''):'<p class="admin-empty">No ratings from the last seven days yet. New ratings will appear here automatically.</p>';
   }
   $('adminComplaintFilter').addEventListener('change',renderAdmin);
   renderAdmin();renderStats();
